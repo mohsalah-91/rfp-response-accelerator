@@ -69,17 +69,58 @@ def _tool_list() -> list[dict[str, Any]]:
     return [
         {
             "name": "propose_knowledge_revision",
-            "description": "Create an immutable draft for a supported knowledge scope. It cannot enter retrieval until local SME approval and publication.",
-            "inputSchema": {"type": "object", "properties": {
-                "scope": {"type": "string"}, "title": {"type": "string"}, "text": {"type": "string"},
-                "originating_question": {"type": "string"},
-                "document_id": {"type": "string", "description": "Optional existing knowledge document UUID for a revision."},
-            }, "required": ["scope", "title", "text", "originating_question"]},
+            "description": (
+                "Save a subject matter expert's drafted answer as approved language in the RFP "
+                "knowledge base, so it can be reused for future RFP questions. Use this when the "
+                "user has written an answer and wants it added to the knowledge base. Returns a "
+                "revision ID. The draft is NOT searchable until a human approves it separately "
+                "and it is then published."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "scope": {
+                        "type": "string",
+                        "description": 'Knowledge scope. Use "global" unless the user specifies otherwise.',
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": 'Short descriptive title for the document, e.g. "Kubernetes admission controller support".',
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "The full approved answer, in markdown.",
+                    },
+                    "originating_question": {
+                        "type": "string",
+                        "description": "The RFP question this answer resolves, verbatim.",
+                    },
+                    "document_id": {
+                        "type": "string",
+                        "description": "Optional. Existing knowledge document UUID when revising an existing document rather than creating a new one.",
+                    },
+                },
+                "required": ["scope", "title", "text", "originating_question"],
+            },
         },
         {
             "name": "publish_approved_revision",
-            "description": "Publish an already locally SME-approved immutable revision and return a searchable receipt.",
-            "inputSchema": {"type": "object", "properties": {"revision_id": {"type": "string"}}, "required": ["revision_id"]},
+            "description": (
+                "Make an approved revision searchable in the RFP knowledge base. Use this only "
+                "after a subject matter expert has approved the revision outside this "
+                "conversation. Requires the revision ID returned by propose_knowledge_revision. "
+                "Fails if the revision has not been approved."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "revision_id": {
+                        "type": "string",
+                        "description": "The revision ID returned by propose_knowledge_revision.",
+                    }
+                },
+                "required": ["revision_id"],
+            },
         },
     ]
 
