@@ -145,6 +145,25 @@ class KnowledgeService:
             "approval_statement": approval_statement(str(revision_id), content_sha256),
         }
 
+    async def review(self, revision_id: str) -> dict[str, Any]:
+        try:
+            parsed_id = UUID(revision_id)
+        except (ValueError, TypeError):
+            raise HTTPException(status_code=422, detail="Revision ID is invalid.")
+        async with self.pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    "SELECT revision_id, scope, title, content, originating_question, content_sha256, status FROM knowledge_revisions WHERE revision_id = %s;",
+                    (parsed_id,),
+                )
+                row = await cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Knowledge revision was not found.")
+        revision, scope, title, content, question, content_hash, revision_status = row
+        return {"revision_id": str(revision), "scope": scope, "title": title, "proposed_text": content,
+                "originating_question": question, "content_sha256": content_hash, "status": revision_status,
+                "approval_statement": approval_statement(str(revision), content_hash)}
+
     async def _revision_for_scope(self, cur: Any, revision_id: UUID) -> tuple[Any, ...]:
         await cur.execute(
             """SELECT r.revision_id, r.document_id, r.scope, r.title, r.content, r.originating_question,
@@ -183,9 +202,10 @@ class KnowledgeService:
                     await cur.execute(
                         """INSERT INTO knowledge_revision_approvals
                            (revision_id, document_id, scope, content_sha256, approved_by, approval_statement)
-                           VALUES (%s, %s, %s, %s, %s, %s);""",
+                           VALUES (%s, %s, %s, %s, %s, %s) RETURNING approved_at;""",
                         (parsed_revision_id, document_id, scope, content_sha256, principal.subject, statement),
                     )
+                    approved_at = (await cur.fetchone())[0]
                     await cur.execute("UPDATE knowledge_revisions SET status = 'approved' WHERE revision_id = %s;", (parsed_revision_id,))
                     await conn.commit()
         except HTTPException:
@@ -193,7 +213,7 @@ class KnowledgeService:
         except Exception as error:
             logger.error("Knowledge approval storage failed (%s)", type(error).__name__)
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Knowledge approval storage is unavailable.")
-        return {"revision_id": revision_id, "status": "approved", "approved_by": principal.subject}
+        return {"revision_id": revision_id, "status": "approved", "approved_by": principal.subject, "approved_at": approved_at.isoformat()}
 
     async def _record_index_failure(self, revision_id: UUID) -> None:
         try:

@@ -20,7 +20,7 @@ os.environ.setdefault("COHERE_API_KEY", "test-cohere-key")
 from app.config import settings
 from app.knowledge import KnowledgeService, Principal, approval_statement, revision_hash
 from app.main import app
-from app.router import _hybrid_search_and_rerank
+from app.router import SearchResultResponse, _hybrid_search_and_rerank
 
 
 class _Context:
@@ -102,22 +102,54 @@ class KnowledgeConnectorTests(unittest.IsolatedAsyncioTestCase):
         document_id = uuid4()
         content_hash = revision_hash("approved synthetic text")
         row = (revision_id, document_id, "global", "Synthetic title", "approved synthetic text", "Synthetic question?", content_hash, "draft", None, None, None, None)
-        cursor = _Cursor([row])
+        approved_at = datetime.now(timezone.utc)
+        cursor = _Cursor([row, (approved_at,)])
         service = KnowledgeService(_Pool(_Connection(cursor)), {"global"})
         principal = Principal("synthetic-sme", frozenset({"sme"}), frozenset({"global"}))
 
         result = await service.approve(principal, str(revision_id), approval_statement(str(revision_id), content_hash))
 
-        self.assertEqual(result, {"revision_id": str(revision_id), "status": "approved", "approved_by": "synthetic-sme"})
+        self.assertEqual(result, {"revision_id": str(revision_id), "status": "approved", "approved_by": "synthetic-sme", "approved_at": approved_at.isoformat()})
         self.assertTrue(any("knowledge_revision_approvals" in sql for sql, _ in cursor.executed))
 
-    async def test_authenticated_mcp_lists_only_draft_and_publish_tools(self):
+    async def test_authenticated_mcp_lists_tools(self):
         request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
             response = await client.post("/mcp", json=request, headers={"Authorization": "Bearer sme-token"})
         self.assertEqual(response.status_code, 200)
         tool_names = {tool["name"] for tool in response.json()["result"]["tools"]}
-        self.assertEqual(tool_names, {"propose_knowledge_revision", "publish_approved_revision"})
+        self.assertEqual(tool_names, {"propose_knowledge_revision", "publish_approved_revision", "search_knowledge_base"})
+        search = next(tool for tool in response.json()["result"]["tools"] if tool["name"] == "search_knowledge_base")
+        self.assertTrue(search["annotations"]["readOnlyHint"])
+
+    async def test_search_tool_uses_existing_retrieval_and_default_limit(self):
+        row = SearchResultResponse(id=1, title="Title", content="Evidence", chunk_index=0, rrf_score=0.1, rerank_score=0.9)
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "search_knowledge_base", "arguments": {"query": "Question"}}}
+        with patch("app.mcp_router._hybrid_search_and_rerank", new=AsyncMock(return_value=[row])) as search:
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+                response = await client.post("/mcp", json=request, headers={"Authorization": "Bearer sme-token"})
+        self.assertEqual(search.await_args.args[:2], ("Question", 5))
+        self.assertEqual(response.json()["result"]["structuredContent"]["results"][0]["rerank_score"], 0.9)
+
+    async def test_review_returns_revision_and_exact_challenge(self):
+        revision_id = uuid4()
+        content_hash = revision_hash("Synthetic answer")
+        cursor = _Cursor([(revision_id, "global", "Title", "Synthetic answer", "Question?", content_hash, "draft")])
+        result = await KnowledgeService(_Pool(_Connection(cursor)), {"global"}).review(str(revision_id))
+        self.assertEqual(result["proposed_text"], "Synthetic answer")
+        self.assertEqual(result["approval_statement"], approval_statement(str(revision_id), content_hash))
+
+    async def test_proposal_returns_review_link(self):
+        revision_id = str(uuid4())
+        service = SimpleNamespace(propose=AsyncMock(return_value={"revision_id": revision_id, "approval_statement": "challenge"}))
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "propose_knowledge_revision", "arguments": {"scope": "global", "title": "Title", "text": "Answer", "originating_question": "Question?"}}}
+        with patch("app.mcp_router._service", return_value=service), patch.object(settings, "APP_PUBLIC_BASE_URL", "https://public.example/"):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+                response = await client.post("/mcp", json=request, headers={"Authorization": "Bearer sme-token"})
+        result = response.json()["result"]["structuredContent"]
+        self.assertEqual(result["approval_url"], f"https://public.example/ui/approve/{revision_id}")
+        self.assertEqual(result["approval_statement"], "challenge")
+        self.assertIn("human SME", result["next_step"])
 
     async def test_anonymous_mcp_requires_missing_header_and_never_approves(self):
         request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
@@ -127,7 +159,7 @@ class KnowledgeConnectorTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(settings, "MCP_ALLOW_ANONYMOUS", True):
                 response = await client.post("/mcp", json=request)
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual({tool["name"] for tool in response.json()["result"]["tools"]}, {"propose_knowledge_revision", "publish_approved_revision"})
+                self.assertEqual({tool["name"] for tool in response.json()["result"]["tools"]}, {"propose_knowledge_revision", "publish_approved_revision", "search_knowledge_base"})
                 self.assertEqual((await client.post("/mcp", json=request, headers={"Authorization": "Bearer invalid"})).status_code, 401)
                 self.assertEqual((await client.post("/mcp", json=request, headers={"Authorization": ""})).status_code, 401)
                 self.assertEqual((await client.post(f"/knowledge/revisions/{uuid4()}/approve", json={"approval_statement": "anything"})).status_code, 401)

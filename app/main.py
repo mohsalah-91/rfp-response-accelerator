@@ -28,6 +28,11 @@ async def get_ui() -> HTMLResponse:
     return HTMLResponse((UI_DIRECTORY / "index.html").read_text(encoding="utf-8"))
 
 
+@app.get("/ui/approve/{revision_id}", response_class=HTMLResponse, include_in_schema=False)
+async def approval_page(revision_id: str) -> HTMLResponse:
+    return HTMLResponse((UI_DIRECTORY / "approve.html").read_text(encoding="utf-8"))
+
+
 @app.get("/health", status_code=status.HTTP_200_OK, include_in_schema=False)
 async def health_check():
     """Liveness probe that does not depend on the database or AI providers."""

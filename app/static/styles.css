@@ -14,6 +14,16 @@
   --error-soft: #fdecef;
   --shadow: 0 14px 35px rgba(24, 45, 42, 0.08);
 }
+.approval-shell { max-width: 820px; }
+.approval-label { margin-top: 24px; }
+.approval-metadata { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 20px; }
+.approval-metadata dt { color: var(--muted); font-weight: 700; }
+.approval-metadata dd { margin: 0; overflow-wrap: anywhere; }
+#credential { width: min(100%, 440px); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font: inherit; }
+.approval-message:not(:empty) { margin-top: 16px; }
+.approval-success { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); box-shadow: none; }
+.approval-success h2 { margin-bottom: 10px; }
+.approval-success p:last-child { margin-bottom: 0; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.55; }
 button, textarea { font: inherit; }

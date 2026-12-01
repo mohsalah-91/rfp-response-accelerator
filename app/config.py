@@ -10,6 +10,7 @@ class AppSettings(BaseSettings):
     # Application settings
     ENVIRONMENT: Literal["development", "staging", "production"] = "development"
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    APP_PUBLIC_BASE_URL: str = "http://127.0.0.1:8000"
     
     # Infrastructure Database Settings
     DATABASE_URL: str = Field(..., description="Connection string for pgvector instance.")
