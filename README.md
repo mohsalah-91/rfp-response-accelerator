@@ -88,6 +88,8 @@ Edit it locally. Do not commit or share real credentials.
 | `RERANK_MODEL` | Default `rerank-v3.5` |
 | `COHERE_RERANK_RPM` | Process-wide Cohere rerank limit; default `10`, bounded 1–1000 |
 | `PROVIDER_TIMEOUT_SECONDS` | Per-provider-call timeout; default `30`, bounded 1–120 |
+| `MCP_SUPPORTED_SCOPES` | Comma-separated scopes allowed for connector-managed revisions; default `global` |
+| `MCP_AUTH_IDENTITIES_JSON` | Local-only opaque bearer-token identity configuration for the MCP connector; default `[]` disables access |
 
 Match the **host port in your checked-in `docker-compose.yml`**. For an isolated database using `5433:5432`, the URL has this shape:
 
@@ -203,6 +205,59 @@ The application checks completion, provider refusal, parsed output, required tex
 
 A provider safety refusal is distinct from the application's business decision `refuse`.
 
+## Private MCP knowledge-review connector
+
+The connector exposes a limited JSON-RPC MCP endpoint at `POST /mcp`. It is not a filesystem writer and it does not expose a generic database tool. Its only tools are `propose_knowledge_revision`, which returns exact immutable draft text plus a stable revision ID, and `publish_approved_revision`, which only publishes an already approved revision.
+
+For connector-managed knowledge, the approved Markdown file is the **content source of truth**. Publication writes only to the controlled `corpus/sme-updates/` directory, using a traceable `<slug>-<short-revision-id>.md` name and YAML frontmatter for the revision ID, approver, approval date, scope, and originating question. Its ingest title is always the forward-slash path relative to `corpus/`, for example `sme-updates/approved-update-a1b2c3d4.md`. PostgreSQL retains the immutable revision, approval, and publication audit, and indexes the approved file through the existing chunking and embedding path. Pending drafts have neither a file nor chunks, so they cannot be retrieved. A retry reuses the same revision file and receipt rather than creating duplicate files or chunks.
+
+### Windows local approval and private connection
+
+Add local-only identities to `.env`; never commit actual bearer tokens:
+
+```dotenv
+MCP_SUPPORTED_SCOPES=global,opportunity-example
+MCP_AUTH_IDENTITIES_JSON=[{"token":"replace-with-proposer-token","subject":"proposal-editor","roles":["proposer"],"scopes":["global"]},{"token":"replace-with-sme-token","subject":"compliance-reviewer","roles":["sme"],"scopes":["global"]}]
+```
+
+Start the application on the Windows machine with the existing `uvicorn` command. A local human SME then submits `POST /knowledge/revisions/{revision_id}/approve` with the SME bearer token and the exact `approval_statement` returned by the draft tool. That statement binds the approval to the document, scope, revision ID, and SHA-256 of the exact text. Text cannot be edited in place; a change creates a new draft and therefore needs fresh approval. The MCP connection may then call `publish_approved_revision` with an authorized SME token for the same scope.
+
+Keep the endpoint private. A ChatGPT connection cannot normally reach `localhost`; use an organization-approved private gateway or connector bridge that forwards only authenticated HTTPS requests to `/mcp` and preserves the bearer credential. The repository does not provision that gateway, OAuth, ChatGPT Project setup, or formal approval workflow. Slack, Teams, and email notifications are intentionally outside this connector.
+
+### ChatGPT web OAuth through Secure MCP Tunnel
+
+Run the tunnel-facing listener separately from the general application. It exposes only `/mcp` and OAuth protected-resource discovery; it does **not** expose approval endpoints, `/documents/*`, the UI, or filesystem routes:
+
+```powershell
+.\venv\Scripts\python.exe -m uvicorn app.mcp_tunnel:app --host 127.0.0.1 --port 8001
+$env:MCP_SERVER_URL = "http://127.0.0.1:8001/mcp"
+```
+
+Set `MCP_OAUTH_RESOURCE` to the canonical HTTPS MCP URL shown by Secure MCP Tunnel, including `/mcp`, and set `MCP_OAUTH_AUDIENCE` to exactly the same value. ChatGPT requests that exact resource through OAuth (`resource=<MCP_OAUTH_RESOURCE>`), and the tunnel listener requires the token `aud` to match it. Set `MCP_OAUTH_ISSUER` to the provider's exact issuer (including Auth0's trailing slash), `MCP_OAUTH_JWKS_URL` to its JWKS URL, and `MCP_OAUTH_SUBJECTS_JSON` to verified issuer-and-subject mappings. Example mappings are intentionally synthetic:
+
+```dotenv
+MCP_OAUTH_ISSUER=https://YOUR_TENANT.us.auth0.com/
+MCP_OAUTH_RESOURCE=https://YOUR_TUNNEL_HOST/mcp
+MCP_OAUTH_AUDIENCE=https://YOUR_TUNNEL_HOST/mcp
+MCP_OAUTH_JWKS_URL=https://YOUR_TENANT.us.auth0.com/.well-known/jwks.json
+MCP_OAUTH_SUBJECTS_JSON={"https://YOUR_TENANT.us.auth0.com/|auth0|alex":{"roles":["sme"],"scopes":["global"]},"https://YOUR_TENANT.us.auth0.com/|auth0|ordinary-test":{"roles":["proposer"],"scopes":["global"]}}
+```
+
+In Auth0, create a Custom API whose Identifier is that exact resource/audience; add `rfp:propose` and `rfp:publish` permissions; enable RBAC and **Add Permissions in the Access Token**; and enable the tenant's **Resource Parameter Compatibility Profile** so Auth0 honors ChatGPT's RFC 8707 `resource` parameter. Configure Auth0 for authorization code with PKCE, discovery, and the ChatGPT redirect URI shown in the connection UI. The protected-resource document advertises `offline_access`; enable refresh-token rotation if persistent ChatGPT access is desired. The local approval endpoint remains separate and requires the exact approval statement.
+
+Connector scopes are allowlisted in `MCP_SUPPORTED_SCOPES` and checked against the credential on proposal, approval, and publication. Normal Accelerator retrieval uses only `global`, so opportunity-scoped language cannot enter unrelated answers. Citations for approved connector revisions show the server-derived **Approved source** label, revision ID, approver, and approval date. Generated RFP answers remain drafts; approval metadata describes source governance, not approval of the generated answer.
+
+### Demo reset
+
+Use the reset script only for the local demo database and connector-managed files:
+
+```powershell
+python -m scripts.reset_sme_updates --dry-run
+python -m scripts.reset_sme_updates
+```
+
+It explicitly guards `corpus/sme-updates/`, deletes only chunks titled `sme-updates/...`, then removes the connector audit records. It never edits the tracked baseline corpus files or their chunks.
+
 ### Retrieval query order
 
 The established hybrid retrieval design is unchanged. For each request, the application embeds the question, runs the dense pgvector query first (`ORDER BY embedding <=> query_vector LIMIT 20`), then runs PostgreSQL lexical retrieval (`fts_tokens @@ websearch_to_tsquery('english', query)`, ordered by `ts_rank_cd` and limited to 20). It fuses the ranked lists with RRF (`k=60`), takes up to 20 fused candidates, and sends them to Cohere for reranking before returning `top_k`. Cohere calls share the configured process-wide requests-per-minute limiter. This ordering and the RRF candidate depth are implementation details, not a claim that titles, scores, or citations establish passage coverage.
@@ -239,7 +294,7 @@ Each run now also states total attempted, failed, correct over all attempted, an
 
 ### Recorded, provider-free rehearsal handoff
 
-For a portable recorded rehearsal, use `eval/results.json` without PostgreSQL or provider credentials. Select the saved records for `q02`, `q11`, and `q07`, then paste or upload the resulting internal review packet to a shared ChatGPT Business Project as a **recorded synthetic demonstration**. The expected outcomes are `answer`, `answer_negative`, and `answer_partial` respectively. This is a collaboration setup, not an implemented integration: the proposal manager prepares the draft packet, Architecture reviews technical scope and cited excerpts, and Compliance reviews certifications and policy language before external use. No formal approval, Project automation, MCP service, or notification workflow is implemented here.
+For a portable recorded rehearsal, use `eval/results.json` without PostgreSQL or provider credentials. Select the saved records for `q02`, `q11`, and `q07`, then paste or upload the resulting internal review packet to a shared ChatGPT Business Project as a **recorded synthetic demonstration**. The expected outcomes are `answer`, `answer_negative`, and `answer_partial` respectively. This is a collaboration setup, not an implemented integration: the proposal manager prepares the draft packet, Architecture reviews technical scope and cited excerpts, and Compliance reviews certifications and policy language before external use. The private MCP knowledge-review connector is documented above; ChatGPT Project automation, formal approvals, and notification workflows are not implemented here.
 
 ## Try the application
 

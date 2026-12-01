@@ -85,6 +85,7 @@ textarea:invalid:not(:placeholder-shown) { border-color: var(--error); }
 .source-card summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 14px 16px; color: var(--ink); }
 .source-id { color: var(--muted); font-family: Consolas, monospace; font-size: 0.875rem; }
 .source-title { font-weight: 700; }
+.source-approval { margin: 0; border-top: 1px solid var(--line); padding: 10px 16px 0; color: var(--brand-dark); font-size: 0.875rem; font-weight: 700; }
 .source-tag { margin-left: auto; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); padding: 4px 8px; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; }
 .source-score { display: grid; grid-template-columns: auto minmax(90px, 180px) auto; align-items: center; gap: 9px; padding: 0 16px 12px; color: var(--muted); font-size: 0.875rem; }
 .score-track { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--line); }

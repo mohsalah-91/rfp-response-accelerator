@@ -30,6 +30,7 @@ class UserInterfaceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn("text/html", page.headers["content-type"])
         self.assertIn("RFP Response Accelerator", page.text)
+        self.assertIn("Draft response", page.text)
         self.assertIn('src="/ui/static/app.js"', page.text)
         self.assertEqual(stylesheet.status_code, 200)
         self.assertIn("text/css", stylesheet.headers["content-type"])
@@ -67,6 +68,8 @@ class UserInterfaceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Insufficient evidence", script.text)
         self.assertIn("Processing error", script.text)
         self.assertIn("decision-rail-label", script.text)
+        self.assertIn("approved_source_label", script.text)
+        self.assertIn("Approved by", script.text)
 
     async def test_existing_public_routes_remain_available(self) -> None:
         root = await self.client.get("/")

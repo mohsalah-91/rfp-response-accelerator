@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from app.database import lifespan
 from app.config import settings
 from app.router import router as document_router # Import our router
+from app.mcp_router import router as mcp_router
 
 app = FastAPI(
     title="RFP Response Accelerator",
@@ -18,6 +19,7 @@ app.mount("/ui/static", StaticFiles(directory=UI_DIRECTORY), name="ui-static")
 
 # Attach ingestion endpoints to the application core
 app.include_router(document_router)
+app.include_router(mcp_router)
 
 
 @app.get("/ui", response_class=HTMLResponse, include_in_schema=False)

@@ -91,6 +91,10 @@ class SearchResultResponse(BaseModel):
     chunk_index: int
     rrf_score: float
     rerank_score: float
+    approved_source_label: Optional[Literal["Approved source"]] = None
+    approved_revision_id: Optional[str] = None
+    approved_by: Optional[str] = None
+    approved_at: Optional[str] = None
 
 
 class AnswerRequest(BaseModel):
@@ -247,6 +251,7 @@ async def _hybrid_search_and_rerank(
     limit: int,
     pool,
     timings: Optional[HybridSearchTimings] = None,
+    scope: str = "global",
 ) -> List[SearchResultResponse]:
     """
     Executes Hybrid Search combining Dense Vector Search (pgvector) and
@@ -262,17 +267,18 @@ async def _hybrid_search_and_rerank(
 
     # 2. Parallel Queries: Vector + Full-Text Search
     vector_sql = """
-        SELECT id, title, content, chunk_index
+        SELECT id, title, content, chunk_index, approved_revision_id::text, approved_by, approved_at
         FROM document_chunks
+        WHERE scope = %s
         ORDER BY embedding <=> %s::vector
         LIMIT %s;
     """
 
     lexical_sql = """
-        SELECT id, title, content, chunk_index,
+        SELECT id, title, content, chunk_index, approved_revision_id::text, approved_by, approved_at,
                ts_rank_cd(fts_tokens, websearch_to_tsquery('english', %s)) AS rank_score
         FROM document_chunks
-        WHERE fts_tokens @@ websearch_to_tsquery('english', %s)
+        WHERE scope = %s AND fts_tokens @@ websearch_to_tsquery('english', %s)
         ORDER BY rank_score DESC
         LIMIT %s;
     """
@@ -281,11 +287,11 @@ async def _hybrid_search_and_rerank(
         async with pool.connection() as conn:
             async with conn.cursor() as cur:
                 # Execute Dense Search
-                await cur.execute(vector_sql, (query_vector, candidate_fetch_limit))
+                await cur.execute(vector_sql, (scope, query_vector, candidate_fetch_limit))
                 vector_rows = await cur.fetchall()
 
                 # Execute Lexical Search
-                await cur.execute(lexical_sql, (query, query, candidate_fetch_limit))
+                await cur.execute(lexical_sql, (query, scope, query, candidate_fetch_limit))
                 lexical_rows = await cur.fetchall()
 
         # 3. Compute Reciprocal Rank Fusion (RRF)
@@ -294,15 +300,17 @@ async def _hybrid_search_and_rerank(
 
         # Rank Vector Results
         for rank, row in enumerate(vector_rows, start=1):
-            doc_id, title, content, chunk_index = row[0], row[1], row[2], row[3]
-            doc_map[doc_id] = {"id": doc_id, "title": title, "content": content, "chunk_index": chunk_index}
+            doc_id, title, content, chunk_index, revision_id, approved_by, approved_at = row[:7]
+            doc_map[doc_id] = {"id": doc_id, "title": title, "content": content, "chunk_index": chunk_index,
+                               "approved_revision_id": revision_id, "approved_by": approved_by, "approved_at": approved_at}
             rrf_scores[doc_id] = rrf_scores.get(doc_id, 0.0) + (1.0 / (rrf_k + rank))
 
         # Rank Lexical Results
         for rank, row in enumerate(lexical_rows, start=1):
-            doc_id, title, content, chunk_index = row[0], row[1], row[2], row[3]
+            doc_id, title, content, chunk_index, revision_id, approved_by, approved_at = row[:7]
             if doc_id not in doc_map:
-                doc_map[doc_id] = {"id": doc_id, "title": title, "content": content, "chunk_index": chunk_index}
+                doc_map[doc_id] = {"id": doc_id, "title": title, "content": content, "chunk_index": chunk_index,
+                                   "approved_revision_id": revision_id, "approved_by": approved_by, "approved_at": approved_at}
             rrf_scores[doc_id] = rrf_scores.get(doc_id, 0.0) + (1.0 / (rrf_k + rank))
 
         # 4. Sort documents by top RRF score and take a candidate pool for reranking
@@ -359,7 +367,11 @@ async def _hybrid_search_and_rerank(
                 content=doc_info["content"],
                 chunk_index=doc_info["chunk_index"],
                 rrf_score=round(rrf_score, 6),
-                rerank_score=round(reranked_doc.relevance_score, 6)
+                rerank_score=round(reranked_doc.relevance_score, 6),
+                approved_source_label="Approved source" if doc_info["approved_revision_id"] else None,
+                approved_revision_id=doc_info["approved_revision_id"],
+                approved_by=doc_info["approved_by"],
+                approved_at=doc_info["approved_at"].isoformat() if doc_info["approved_at"] else None,
             )
         )
 

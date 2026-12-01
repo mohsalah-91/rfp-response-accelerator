@@ -90,6 +90,13 @@
       tag.textContent = "Cited";
       summary.append(tag);
     }
+    let approval = null;
+    if (cited && chunk.approved_source_label) {
+      approval = document.createElement("p");
+      approval.className = "source-approval";
+      const approvedAt = chunk.approved_at ? new Date(chunk.approved_at).toLocaleDateString() : "date unavailable";
+      approval.textContent = `${chunk.approved_source_label} · Revision ${chunk.approved_revision_id || "unavailable"} · Approved by ${chunk.approved_by || "unavailable"} · ${approvedAt}`;
+    }
     const score = Number(chunk.rerank_score);
     const scoreRow = document.createElement("div");
     scoreRow.className = "source-score";
@@ -113,7 +120,9 @@
     const content = document.createElement("pre");
     content.className = "source-content";
     content.textContent = chunk.content || "No content was returned.";
-    card.append(summary, scoreRow, content);
+    card.append(summary);
+    if (approval) card.append(approval);
+    card.append(scoreRow, content);
     return card;
   }
 

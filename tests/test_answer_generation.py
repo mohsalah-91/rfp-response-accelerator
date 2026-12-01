@@ -133,6 +133,27 @@ class AnswerGenerationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertTrue(all(isinstance(value, int) for value in body["timings_ms"].values()))
 
+    async def test_normal_answer_flow_preserves_approved_source_citation_metadata(self) -> None:
+        expected = self._answer()
+        approved_context = [
+            SearchResultResponse(
+                id=22, title="Synthetic approved source", content="Approved synthetic evidence.", chunk_index=0,
+                rrf_score=0.03, rerank_score=0.92, approved_source_label="Approved source",
+                approved_revision_id="00000000-0000-0000-0000-000000000022", approved_by="synthetic-sme",
+                approved_at="2026-01-01T00:00:00+00:00",
+            )
+        ]
+        expected = self._answer(citations=[22])
+        with patch("app.router._hybrid_search_and_rerank", new=AsyncMock(return_value=approved_context)), patch(
+            "app.router.answer_client.responses.parse", new=AsyncMock(return_value=self._response(expected))
+        ):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+                response = await client.post("/documents/answer", json={"query": "What synthetic evidence is approved?"})
+        self.assertEqual(response.status_code, 200)
+        cited = response.json()["retrieved_context"][0]
+        self.assertEqual(cited["approved_source_label"], "Approved source")
+        self.assertEqual(cited["approved_by"], "synthetic-sme")
+
     async def test_rerank_retries_only_the_sdk_429_exception(self) -> None:
         successful_response = SimpleNamespace(results=[])
         with patch("app.router.cohere_rerank_limiter.acquire", new=AsyncMock(return_value=0)), patch(
