@@ -20,9 +20,7 @@ os.environ.setdefault("COHERE_API_KEY", "test-cohere-key")
 from app.config import settings
 from app.knowledge import KnowledgeService, Principal, approval_statement, revision_hash
 from app.main import app
-from app.mcp_tunnel import app as tunnel_app
 from app.router import _hybrid_search_and_rerank
-from app.oauth_auth import protected_resource_metadata
 
 
 class _Context:
@@ -121,18 +119,18 @@ class KnowledgeConnectorTests(unittest.IsolatedAsyncioTestCase):
         tool_names = {tool["name"] for tool in response.json()["result"]["tools"]}
         self.assertEqual(tool_names, {"propose_knowledge_revision", "publish_approved_revision"})
 
-    async def test_tunnel_advertises_tools_and_matching_oauth_schemes(self):
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=tunnel_app), base_url="http://testserver") as client:
-            initialize = await client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize"})
-            listing = await client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-
-        self.assertIn("tools", initialize.json()["result"]["capabilities"])
-        tools = {tool["name"]: tool for tool in listing.json()["result"]["tools"]}
-        self.assertEqual(set(tools), {"propose_knowledge_revision", "publish_approved_revision"})
-        for name, scope in (("propose_knowledge_revision", "rfp:propose"), ("publish_approved_revision", "rfp:publish")):
-            expected = [{"type": "oauth2", "scopes": [scope]}]
-            self.assertEqual(tools[name]["securitySchemes"], expected)
-            self.assertEqual(tools[name]["_meta"]["securitySchemes"], expected)
+    async def test_anonymous_mcp_requires_missing_header_and_never_approves(self):
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+            with patch.object(settings, "MCP_ALLOW_ANONYMOUS", False):
+                self.assertEqual((await client.post("/mcp", json=request)).status_code, 401)
+            with patch.object(settings, "MCP_ALLOW_ANONYMOUS", True):
+                response = await client.post("/mcp", json=request)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual({tool["name"] for tool in response.json()["result"]["tools"]}, {"propose_knowledge_revision", "publish_approved_revision"})
+                self.assertEqual((await client.post("/mcp", json=request, headers={"Authorization": "Bearer invalid"})).status_code, 401)
+                self.assertEqual((await client.post("/mcp", json=request, headers={"Authorization": ""})).status_code, 401)
+                self.assertEqual((await client.post(f"/knowledge/revisions/{uuid4()}/approve", json={"approval_statement": "anything"})).status_code, 401)
 
     def test_editing_text_requires_a_new_approval_challenge(self):
         revision_id = str(uuid4())
@@ -208,20 +206,6 @@ class KnowledgeConnectorTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(HTTPException) as raised:
             service._require_scope(principal, "opportunity-private")
         self.assertEqual(raised.exception.status_code, 403)
-
-    def test_protected_resource_metadata_uses_canonical_resource_and_issuer(self):
-        original = (settings.MCP_OAUTH_ISSUER, settings.MCP_OAUTH_AUDIENCE, settings.MCP_OAUTH_RESOURCE, settings.MCP_OAUTH_JWKS_URL, settings.MCP_OAUTH_SUBJECTS_JSON)
-        try:
-            settings.MCP_OAUTH_ISSUER = "https://issuer.example/"
-            settings.MCP_OAUTH_AUDIENCE = "https://tunnel.example/mcp"
-            settings.MCP_OAUTH_RESOURCE = "https://tunnel.example/mcp"
-            settings.MCP_OAUTH_JWKS_URL = "https://issuer.example/.well-known/jwks.json"
-            settings.MCP_OAUTH_SUBJECTS_JSON = "{}"
-            metadata = protected_resource_metadata()
-        finally:
-            (settings.MCP_OAUTH_ISSUER, settings.MCP_OAUTH_AUDIENCE, settings.MCP_OAUTH_RESOURCE, settings.MCP_OAUTH_JWKS_URL, settings.MCP_OAUTH_SUBJECTS_JSON) = original
-        self.assertEqual(metadata["resource"], "https://tunnel.example/mcp")
-        self.assertEqual(metadata["authorization_servers"], ["https://issuer.example/"])
 
     async def test_retrieval_binds_scope_in_both_search_paths(self):
         row = (7, "Synthetic scoped title", "Synthetic scoped content", 0, None, None, None)

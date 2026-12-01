@@ -89,6 +89,7 @@ Edit it locally. Do not commit or share real credentials.
 | `COHERE_RERANK_RPM` | Process-wide Cohere rerank limit; default `10`, bounded 1–1000 |
 | `PROVIDER_TIMEOUT_SECONDS` | Per-provider-call timeout; default `30`, bounded 1–120 |
 | `MCP_SUPPORTED_SCOPES` | Comma-separated scopes allowed for connector-managed revisions; default `global` |
+| `MCP_ALLOW_ANONYMOUS` | Allow missing credentials on `/mcp` for a controlled demo; default `false` |
 | `MCP_AUTH_IDENTITIES_JSON` | Local-only opaque bearer-token identity configuration for the MCP connector; default `[]` disables access |
 
 Match the **host port in your checked-in `docker-compose.yml`**. For an isolated database using `5433:5432`, the URL has this shape:
@@ -224,26 +225,9 @@ Start the application on the Windows machine with the existing `uvicorn` command
 
 Keep the endpoint private. A ChatGPT connection cannot normally reach `localhost`; use an organization-approved private gateway or connector bridge that forwards only authenticated HTTPS requests to `/mcp` and preserves the bearer credential. The repository does not provision that gateway, OAuth, ChatGPT Project setup, or formal approval workflow. Slack, Teams, and email notifications are intentionally outside this connector.
 
-### ChatGPT web OAuth through Secure MCP Tunnel
+### Anonymous MCP demo
 
-Run the tunnel-facing listener separately from the general application. It exposes only `/mcp` and OAuth protected-resource discovery; it does **not** expose approval endpoints, `/documents/*`, the UI, or filesystem routes:
-
-```powershell
-.\venv\Scripts\python.exe -m uvicorn app.mcp_tunnel:app --host 127.0.0.1 --port 8001
-$env:MCP_SERVER_URL = "http://127.0.0.1:8001/mcp"
-```
-
-Set `MCP_OAUTH_RESOURCE` to the canonical HTTPS MCP URL shown by Secure MCP Tunnel, including `/mcp`, and set `MCP_OAUTH_AUDIENCE` to exactly the same value. ChatGPT requests that exact resource through OAuth (`resource=<MCP_OAUTH_RESOURCE>`), and the tunnel listener requires the token `aud` to match it. Set `MCP_OAUTH_ISSUER` to the provider's exact issuer (including Auth0's trailing slash), `MCP_OAUTH_JWKS_URL` to its JWKS URL, and `MCP_OAUTH_SUBJECTS_JSON` to verified issuer-and-subject mappings. Example mappings are intentionally synthetic:
-
-```dotenv
-MCP_OAUTH_ISSUER=https://YOUR_TENANT.us.auth0.com/
-MCP_OAUTH_RESOURCE=https://YOUR_TUNNEL_HOST/mcp
-MCP_OAUTH_AUDIENCE=https://YOUR_TUNNEL_HOST/mcp
-MCP_OAUTH_JWKS_URL=https://YOUR_TENANT.us.auth0.com/.well-known/jwks.json
-MCP_OAUTH_SUBJECTS_JSON={"https://YOUR_TENANT.us.auth0.com/|auth0|alex":{"roles":["sme"],"scopes":["global"]},"https://YOUR_TENANT.us.auth0.com/|auth0|ordinary-test":{"roles":["proposer"],"scopes":["global"]}}
-```
-
-In Auth0, create a Custom API whose Identifier is that exact resource/audience; add `rfp:propose` and `rfp:publish` permissions; enable RBAC and **Add Permissions in the Access Token**; and enable the tenant's **Resource Parameter Compatibility Profile** so Auth0 honors ChatGPT's RFC 8707 `resource` parameter. Configure Auth0 for authorization code with PKCE, discovery, and the ChatGPT redirect URI shown in the connection UI. The protected-resource document advertises `offline_access`; enable refresh-token rotation if persistent ChatGPT access is desired. The local approval endpoint remains separate and requires the exact approval statement.
+Set `MCP_ALLOW_ANONYMOUS=true` only for a controlled demo and restart the application. Requests to `/mcp` without an Authorization header use the `chatgpt-connector` principal with proposer and SME roles in the `global` scope. A supplied bearer token must still be valid. Anonymous access can create drafts and publish revisions that a human SME has already approved, so restrict access to the demo endpoint. The local approval endpoint always requires a configured SME bearer token and the exact approval statement. The application logs a warning when anonymous access is enabled. Point a tunnel at the main application's `/mcp` route and restrict the tunnel to that route; the application also serves other endpoints.
 
 Connector scopes are allowlisted in `MCP_SUPPORTED_SCOPES` and checked against the credential on proposal, approval, and publication. Normal Accelerator retrieval uses only `global`, so opportunity-scoped language cannot enter unrelated answers. Citations for approved connector revisions show the server-derived **Approved source** label, revision ID, approver, and approval date. Generated RFP answers remain drafts; approval metadata describes source governance, not approval of the generated answer.
 

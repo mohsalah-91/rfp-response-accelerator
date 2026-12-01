@@ -30,14 +30,7 @@ class AppSettings(BaseSettings):
     MCP_AUTH_IDENTITIES_JSON: str = "[]"
     MCP_SUPPORTED_SCOPES: str = "global"
 
-    # OAuth 2.1 settings for the tunnel-only ChatGPT MCP listener. Empty values
-    # intentionally disable that listener rather than falling back to test tokens.
-    MCP_OAUTH_ISSUER: str = ""
-    MCP_OAUTH_AUDIENCE: str = ""
-    MCP_OAUTH_RESOURCE: str = ""
-    MCP_OAUTH_JWKS_URL: str = ""
-    MCP_OAUTH_SUBJECTS_JSON: str = "{}"
-    MCP_OAUTH_SCOPES: str = "rfp:propose,rfp:publish,offline_access"
+    MCP_ALLOW_ANONYMOUS: bool = False
 
     # Instruct Pydantic to read directly from your local .env file
     model_config = SettingsConfigDict(

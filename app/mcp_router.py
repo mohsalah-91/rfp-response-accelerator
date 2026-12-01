@@ -55,6 +55,12 @@ async def authenticated_principal(authorization: str | None = Header(default=Non
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="A valid MCP credential is required.")
 
 
+async def mcp_principal(authorization: str | None = Header(default=None)) -> Principal:
+    if authorization is None and settings.MCP_ALLOW_ANONYMOUS:
+        return Principal(subject="chatgpt-connector", roles=frozenset({"proposer", "sme"}), scopes=frozenset({"global"}))
+    return await authenticated_principal(authorization)
+
+
 def _service(pool: Any) -> KnowledgeService:
     return KnowledgeService(pool, _supported_scopes())
 
@@ -87,7 +93,7 @@ def _error(request_id: Any, code: int, message: str) -> dict[str, Any]:
 
 
 @router.post("/mcp", include_in_schema=False)
-async def mcp_endpoint(request: Request, principal: Principal = Depends(authenticated_principal), pool: Any = Depends(get_db_pool)) -> dict[str, Any]:
+async def mcp_endpoint(request: Request, principal: Principal = Depends(mcp_principal), pool: Any = Depends(get_db_pool)) -> dict[str, Any]:
     """Serve the limited JSON-RPC methods needed by a private MCP connection."""
     try:
         body = await request.json()

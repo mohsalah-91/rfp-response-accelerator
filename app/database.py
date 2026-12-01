@@ -32,6 +32,8 @@ async def _apply_migrations(cur):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if settings.MCP_ALLOW_ANONYMOUS:
+        logger.warning("Anonymous MCP access is enabled; use only for a controlled demo.")
     # Action on startup: Open connection pool
     await pool.open()
 
