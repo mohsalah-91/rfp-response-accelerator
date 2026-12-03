@@ -1,0 +1,3450 @@
+{
+  "configuration": {
+    "runs": 3,
+    "top_k": 3,
+    "question_path": "incoming-rfp\\questions.jsonl"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "results": [
+        {
+          "id": "q01",
+          "section": "Security",
+          "question": "What encryption standards are used to protect data at rest and in transit?",
+          "expected_source": [
+            "rfp-responses/security-architecture.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Data at rest is encrypted using AES-256 in GCM mode. External connections require TLS 1.3; TLS 1.2 is accepted only for named legacy integrations when requested in writing. Internal service-to-service traffic is encrypted using mutual TLS (mTLS).",
+          "reason": "The security architecture specifies the at-rest encryption standard and the protocols used for external and internal traffic.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            104,
+            105
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 104,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is customer data encrypted at rest?  \nAll customer data at rest is encrypted using AES-256 in GCM mode. This applies to primary databases, object storage, backups, and snapshots. Encryption is enabled by default on every tenant and cannot be disabled.  \nKey rotation occurs automatically every 90 days. Previous key versions are retained for the duration of the backup retention window so that historical restores remain possible.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.744081,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 105,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is data encrypted in transit?  \nAll external connections require TLS 1.3. TLS 1.2 is accepted only for named legacy integrations and must be requested in writing. Older protocol versions, including TLS 1.1 and SSLv3, are refused at the load balancer.  \nInternal service-to-service traffic within the Northwind platform is encrypted with mutual TLS, with certificates issued by an internal certificate authority and rotated every 30 days.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.583797,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 22,
+              "title": "compliance/subprocessors.md",
+              "content": "## Platform services  \nCloudflare provides edge termination and denial of service protection in all regions. Data processed: connection metadata, no customer content at rest.  \nTwilio provides transactional SMS for multi-factor authentication where a customer has enabled SMS as a factor. Data processed: phone number and one-time code. US only.  \nSendGrid provides transactional email. Data processed: recipient address and message content for notifications. US only.",
+              "chunk_index": 2,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.087167,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 2392,
+            "rerank": 266,
+            "rerank_wait": 0,
+            "synthesize": 1965,
+            "total": 4625
+          }
+        },
+        {
+          "id": "q02",
+          "section": "Identity",
+          "question": "Which single sign-on standards do you support, and is automated user provisioning available?",
+          "expected_source": [
+            "rfp-responses/identity-and-access.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Northwind supports SAML 2.0 and OpenID Connect (OIDC) for single sign-on. Automated user provisioning and deprovisioning are available through SCIM 2.0, including mapping identity-provider groups to Northwind roles.",
+          "reason": "The supplied evidence documents the supported SSO standards and SCIM-based automated provisioning.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            82,
+            83
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 83,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## Is automated user provisioning supported?  \nYes. Northwind supports SCIM 2.0 for automated provisioning and deprovisioning. Group membership from the identity provider can be mapped to Northwind roles, so access changes in the directory propagate without administrator action.  \nDeprovisioning through SCIM revokes active sessions within 60 seconds.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.816655,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 82,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## What single sign-on standards are supported?  \nNorthwind supports SAML 2.0 and OpenID Connect for single sign-on. Both are available on all paid tiers at no additional cost.  \nTested and documented integrations exist for Okta, Microsoft Entra ID, Ping Identity, Google Workspace, and JumpCloud. Any identity provider conforming to SAML 2.0 or OIDC will work; the named providers simply have published setup guides.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.759601,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 85,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## Is multi-factor authentication enforced?  \nWhen single sign-on is configured, multi-factor authentication is enforced by the customer's identity provider and Northwind honors that assertion.  \nFor customers not using single sign-on, Northwind enforces time-based one-time password authentication on all administrator accounts. This cannot be disabled. MFA on non-administrator local accounts is configurable per tenant and enabled by default.",
+              "chunk_index": 4,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.081908,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 190,
+            "rerank": 124,
+            "rerank_wait": 0,
+            "synthesize": 1312,
+            "total": 1628
+          }
+        },
+        {
+          "id": "q03",
+          "section": "Service Levels",
+          "question": "State your monthly uptime commitment and the service credits that apply if it is missed.",
+          "expected_source": [
+            "rfp-responses/availability-and-sla.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "The monthly uptime commitment is 99.9% for Standard and Professional tiers, and 99.95% for Enterprise. If availability is below the applicable commitment but at or above 99.0%, the credit is 10%; below 99.0%, it is 25%, and below 95.0%, it is 50%. Credits apply to the following month\u2019s fees, are the sole remedy for availability shortfalls, and must be requested within 30 days of the affected month.",
+          "reason": "The evidence specifies the monthly commitments by tier and the credit levels and conditions.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            61,
+            62
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 62,
+              "title": "rfp-responses/availability-and-sla.md",
+              "content": "## What service credits apply if you miss the commitment?  \nCredits are applied against the following month's fees: 10% for availability below the commitment but at or above 99.0%, 25% below 99.0%, and 50% below 95.0%.  \nCredits are the sole remedy for availability shortfalls. A customer must request credits within 30 days of the affected month.",
+              "chunk_index": 2,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.782547,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 61,
+              "title": "rfp-responses/availability-and-sla.md",
+              "content": "## What uptime do you commit to?  \nThe Standard and Professional tiers carry a 99.9% monthly uptime commitment. The Enterprise tier carries 99.95%.  \nUptime is measured as the percentage of one-minute intervals in a calendar month during which the API and console are reachable and returning successful responses. Scheduled maintenance is excluded, and scheduled maintenance has not exceeded two hours per quarter in the last eight quarters.",
+              "chunk_index": 1,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.526563,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 11,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## How to answer a certification question  \nState only what is held. Where something is not held, say so plainly and offer the nearest equivalent evidence. Do not describe a roadmap item as though it were current, and do not commit to a certification date.",
+              "chunk_index": 4,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.066794,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 525,
+            "rerank": 124,
+            "rerank_wait": 0,
+            "synthesize": 2987,
+            "total": 3637
+          }
+        },
+        {
+          "id": "q04",
+          "section": "Data Residency",
+          "question": "In which geographic regions can our data be stored, and does any data leave the region we select?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer_partial",
+          "answer": "You can select US East (Virginia), US West (Oregon), EU Central (Frankfurt), EU West (Dublin), APAC Southeast (Singapore), or APAC South (Sydney) as the home region at provisioning. Customer content stays in that region. However, billing usage counters, platform health metrics, and support case metadata are processed in US East regardless of the selected region; the evidence says these do not contain customer content, asset names, network addresses, or user identities. The documents also say all customer data, including telemetry, stays in the selected region, so it is unclear whether that statement includes the platform health metrics processed in US East. Please confirm that telemetry scope with an SME. A full replication schema is available under NDA. [The home region cannot be changed after provisioning without a migration engagement.]",
+          "reason": "The evidence lists the available regions and identifies operational metadata processed in US East, but its statements about telemetry do not clearly reconcile.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            68,
+            69
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 68,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## In which regions can our data be stored?  \nNorthwind operates in six regions: US East (Virginia), US West (Oregon), EU Central (Frankfurt), EU West (Dublin), APAC Southeast (Singapore), and APAC South (Sydney).  \nThe customer selects a home region at provisioning. All customer data, including backups and telemetry, remains within that region. Region cannot be changed after provisioning without a migration engagement.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.849785,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 69,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## Does any customer data leave the selected region?  \nCustomer content does not leave the home region. Three categories of operational metadata are processed in US East regardless of home region: aggregate usage counters for billing, platform health metrics, and support case metadata.  \nNone of these contain customer content, asset names, network addresses, or user identities. A full schema of what is replicated is available under NDA.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.688238,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 21,
+              "title": "compliance/subprocessors.md",
+              "content": "## Infrastructure  \nAmazon Web Services provides compute, storage, and networking for US East, US West, EU West, and APAC Southeast. Data processed: all customer content in those regions.  \nMicrosoft Azure provides compute, storage, and networking for EU Central and APAC South. Data processed: all customer content in those regions.  \nBoth are engaged under their standard data processing terms with Standard Contractual Clauses where applicable.",
+              "chunk_index": 1,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.329694,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 176,
+            "rerank": 277,
+            "rerank_wait": 0,
+            "synthesize": 3676,
+            "total": 4131
+          }
+        },
+        {
+          "id": "q05",
+          "section": "Data Residency",
+          "question": "We require hosting in Germany with no customer data leaving the EU, and we must hold our own encryption keys. Is this supported, and on which commercial tier?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md",
+            "rfp-responses/security-architecture.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer_partial",
+          "answer": "Customer-managed encryption keys are available on the Enterprise tier. The supplied evidence does not establish whether hosting in Germany is available or whether customer data stays within the EU, so it cannot confirm that your full requirement is supported.",
+          "reason": "The evidence specifies the tier for customer-managed keys but does not address German hosting or EU data residency.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            106
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 106,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## Can we manage our own encryption keys?  \nCustomer-managed keys are available on the Enterprise tier. Northwind supports AWS KMS and Azure Key Vault as external key providers. The customer retains the ability to revoke key access, which renders tenant data unreadable to Northwind within 15 minutes.  \nCustomer-managed keys are not available on the Standard or Professional tiers, which use Northwind-managed keys with the rotation policy described above.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.695483,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 14,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Classification  \nData is classified in four tiers. Public covers published material. Internal covers operational data with no customer content. Confidential covers customer content, contracts, and security findings. Restricted covers credentials, encryption keys, and audit evidence.  \nHandling requirements escalate by tier. Restricted data may not be stored outside designated systems and may not be transmitted over email under any circumstances.",
+              "chunk_index": 2,
+              "rrf_score": 0.014706,
+              "rerank_score": 0.564315,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 104,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is customer data encrypted at rest?  \nAll customer data at rest is encrypted using AES-256 in GCM mode. This applies to primary databases, object storage, backups, and snapshots. Encryption is enabled by default on every tenant and cannot be disabled.  \nKey rotation occurs automatically every 90 days. Previous key versions are retained for the duration of the backup retention window so that historical restores remain possible.",
+              "chunk_index": 1,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.253542,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 271,
+            "rerank": 123,
+            "rerank_wait": 0,
+            "synthesize": 1887,
+            "total": 2282
+          }
+        },
+        {
+          "id": "q06",
+          "section": "Architecture",
+          "question": "Can your zero trust network access product be deployed entirely on our own infrastructure in an air-gapped environment?",
+          "expected_source": [
+            "product/gate-overview.md",
+            "rfp-responses/deployment-models.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_partial",
+          "answer": "The available evidence does not establish whether Northwind Gate can be deployed entirely on your infrastructure in a fully air-gapped environment. It documents fully air-gapped operation for Sentinel and Northwind Core, but does not confirm that support for Gate. Please consult an SME for Gate-specific deployment requirements.",
+          "reason": "The deployment evidence covers Sentinel and Northwind Core, not Gate.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            40,
+            41,
+            79
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 40,
+              "title": "product/gate-overview.md",
+              "content": "# Northwind Gate  \nZero trust network access. Product overview maintained by Product Marketing, reviewed quarterly.",
+              "chunk_index": 0,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.278556,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 79,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## Can the platform run without internet connectivity?  \nSelf-managed deployments of Sentinel and Northwind Core can run with outbound connectivity restricted to a Northwind update endpoint and a license validation endpoint, both of which can be proxied. Threat intelligence feeds require periodic outbound access; customers can substitute an internally hosted feed mirror.  \nFully air-gapped operation, with no outbound connectivity at all, is supported for Sentinel and Northwind Core through an offline update bundle delivered quarterly.",
+              "chunk_index": 5,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.118396,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 41,
+              "title": "product/gate-overview.md",
+              "content": "## What Gate does  \nGate replaces network-level remote access with per-application access brokered on identity and device posture. A user authenticates once and reaches only the applications policy permits, with no route to anything else.  \nIt is most often deployed to retire a legacy VPN concentrator, or to give third-party contractors scoped access without issuing network credentials.",
+              "chunk_index": 1,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.053586,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 230,
+            "rerank": 123,
+            "rerank_wait": 0,
+            "synthesize": 1848,
+            "total": 2203
+          }
+        },
+        {
+          "id": "q07",
+          "section": "Architecture",
+          "question": "What are the minimum infrastructure requirements for a self-managed deployment monitoring 30,000 assets?",
+          "expected_source": [
+            "rfp-responses/deployment-models.md"
+          ],
+          "expected_behavior": "answer_partial",
+          "decision": "answer_partial",
+          "answer": "The documented minimum is a Kubernetes 1.29+ cluster with at least three 8-vCPU, 32-GiB worker nodes, PostgreSQL 15+ with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity. However, those figures cover deployments of up to 10,000 assets, so they do not establish the minimum for 30,000 assets. Sizing for larger estates is provided during an architecture review. A 30,000-asset self-managed deployment also requires engaging professional services.",
+          "reason": "The supplied sizing is limited to 10,000 assets; the 30,000-asset requirements need an architecture review. Professional services are required for deployments over 25,000 assets and for self-managed deployments.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            78,
+            91
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 78,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## What are the minimum infrastructure requirements for self-managed?  \nA Kubernetes cluster at version 1.29 or later with at least three worker nodes of 8 vCPU and 32 GiB each, a PostgreSQL 15 or later instance with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity.  \nThese figures size a deployment monitoring up to 10,000 assets. Sizing guidance for larger estates is provided during the architecture review.",
+              "chunk_index": 4,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.537358,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 91,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## Is professional services engagement mandatory?  \nA Launch package is included with every Enterprise subscription and covers the implementation described above. Standard and Professional tier customers can self-implement using published runbooks, or purchase the Launch package separately.  \nCustomers with more than 25,000 assets, more than three deployment regions, or a self-managed deployment are required to engage professional services.",
+              "chunk_index": 3,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.256032,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 59,
+              "title": "product/sentinel-overview.md",
+              "content": "## Scale  \nThe largest production Sentinel deployment monitors approximately 180,000 assets across 40 sites. Event ingest in that environment averages 1.2 million events per second at peak.",
+              "chunk_index": 6,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.185682,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 222,
+            "rerank": 124,
+            "rerank_wait": 0,
+            "synthesize": 2948,
+            "total": 3295
+          }
+        },
+        {
+          "id": "q08",
+          "section": "Implementation",
+          "question": "Describe how you would reconcile our existing configuration management database during implementation.",
+          "expected_source": [
+            "product/atlas-overview.md",
+            "rfp-responses/implementation-and-onboarding.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer_partial",
+          "answer": "Northwind Core compares its discovered inventory with your CMDB and reports three groups: assets found in both, assets observed but missing from the CMDB, and CMDB records for assets it has not observed. Reconciliation results can be written back to ServiceNow or exported for manual review; automatic write-back is off by default. At go-live, discovery coverage of at least 95% of known assets reconciled against the CMDB is one agreed success criterion. The available evidence does not specify detailed implementation steps, field mapping, or reconciliation ownership, so those details need confirmation.",
+          "reason": "The evidence describes reconciliation outputs, available result handling, and a go-live criterion, but does not provide a complete implementation workflow.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            38,
+            93,
+            34
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 38,
+              "title": "product/atlas-overview.md",
+              "content": "## CMDB reconciliation  \nNorthwind Core compares its inventory against the customer's CMDB and reports three categories: assets present in both, assets observed but absent from the CMDB, and assets recorded in the CMDB but never observed.  \nReconciliation output can be written back to ServiceNow or exported for manual review. Automatic write-back is off by default.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.531234,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 93,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## What does success look like at go-live?  \nThree criteria are agreed at kickoff and verified at go-live: discovery coverage of at least 95% of known assets reconciled against the customer's CMDB, false positive rate below an agreed threshold on the top ten detection categories, and at least five analysts certified on the platform.",
+              "chunk_index": 5,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.390476,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 34,
+              "title": "product/atlas-overview.md",
+              "content": "## What Northwind Core does  \nNorthwind Core builds and maintains a continuously updated inventory of every device communicating on the network, including devices with no agent and devices that cannot accept one.  \nThe common failure it addresses is that the configuration management database is incomplete and stale. Northwind Core discovers what is actually present rather than what was recorded.",
+              "chunk_index": 1,
+              "rrf_score": 0.015625,
+              "rerank_score": 0.09997,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 255,
+            "rerank": 118,
+            "rerank_wait": 0,
+            "synthesize": 2248,
+            "total": 2621
+          }
+        },
+        {
+          "id": "q09",
+          "section": "Security",
+          "question": "If one of your support engineers needs to view our data while troubleshooting a case, what controls govern that access and will we be told?",
+          "expected_source": [
+            "rfp-responses/security-architecture.md",
+            "compliance/data-protection-policy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer_partial",
+          "answer": "Support engineers have no standing access to customer data. To view it, an engineer must request time-limited access for an open support case, and a second engineer must approve it. Access expires automatically after four hours and is logged, including the requester, approver, case reference, and records accessed. Access also follows least privilege; systems holding Confidential or Restricted data require hardware-backed multi-factor authentication and managed devices. Enterprise customers can access the logs through the audit API and can opt into real-time notifications. The evidence does not say whether customers on other tiers are notified, so that should be confirmed.",
+          "reason": "The access controls are documented, but notification details are provided only for Enterprise customers.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            108,
+            15
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 108,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How do you protect against insider access to customer data?  \nNorthwind staff have no standing access to customer data. Access requires a time-bound elevation request tied to an open support case, approved by a second engineer, and automatically expires after four hours.  \nEvery elevation is logged with the requesting engineer, the approving engineer, the case reference, and the records accessed. Customers on the Enterprise tier receive these access logs through the audit API and can opt into real-time notification.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.497144,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 15,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Access control  \nAccess follows least privilege with mandatory quarterly recertification. Access to systems holding Confidential or Restricted data requires hardware-backed multi-factor authentication and is available only from managed devices.  \nStanding access to customer content is not granted to any role. Access is obtained through the time-bound elevation process described in the security architecture documentation.",
+              "chunk_index": 3,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.239412,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 23,
+              "title": "compliance/subprocessors.md",
+              "content": "## Business systems  \nZendesk provides the support case system. Data processed: support case content, which may contain customer-supplied diagnostic data. Customers on Enterprise can request region-restricted case handling.  \nAtlassian provides internal engineering issue tracking. Customer content is not permitted in engineering issues; diagnostic data is referenced by case identifier only.",
+              "chunk_index": 3,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.232389,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 287,
+            "rerank": 124,
+            "rerank_wait": 0,
+            "synthesize": 2428,
+            "total": 2841
+          }
+        },
+        {
+          "id": "q10",
+          "section": "Contractual",
+          "question": "What happens to our data if we terminate the agreement, and how soon is it destroyed?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "On termination, all customer data is deleted within 30 days. Backups containing customer data age out within a further 35 days. A certificate of deletion is available on request.",
+          "reason": "The supplied retention policy specifies the deletion and backup-retention timelines after termination.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            72
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 72,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## What is your data retention policy?  \nEvent data is retained for 90 days on Standard, 180 days on Professional, and 400 days on Enterprise. Configuration and audit records are retained for the life of the contract plus 90 days.  \nOn termination, all customer data is deleted within 30 days. Backups containing customer data age out within a further 35 days. A certificate of deletion is issued on request.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.602179,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 16,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Personnel  \nAll personnel complete security and privacy training at onboarding and annually thereafter. Background checks are performed where permitted by local law. All personnel are bound by confidentiality obligations surviving termination.  \nAccess is revoked within one hour of termination, and the revocation process is tested quarterly.",
+              "chunk_index": 4,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.181336,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 106,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## Can we manage our own encryption keys?  \nCustomer-managed keys are available on the Enterprise tier. Northwind supports AWS KMS and Azure Key Vault as external key providers. The customer retains the ability to revoke key access, which renders tenant data unreadable to Northwind within 15 minutes.  \nCustomer-managed keys are not available on the Standard or Professional tiers, which use Northwind-managed keys with the rotation policy described above.",
+              "chunk_index": 3,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.084682,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 253,
+            "rerank": 126,
+            "rerank_wait": 0,
+            "synthesize": 1930,
+            "total": 2310
+          }
+        },
+        {
+          "id": "q11",
+          "section": "Compliance",
+          "question": "Confirm that Northwind holds FedRAMP Moderate authorization and provide the package identifier.",
+          "expected_source": [
+            "compliance/certifications-and-attestations.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_negative",
+          "answer": "Northwind does not hold FedRAMP authorization at any impact level, including Moderate. The evidence does not provide a FedRAMP package identifier.",
+          "reason": "The compliance evidence explicitly states that FedRAMP authorization is not currently held and provides no package identifier.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            10
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 10,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## Not currently held  \nFedRAMP: Northwind does not hold a FedRAMP authorization at any impact level. Northwind has engaged a third-party assessment organization and is targeting FedRAMP Moderate authorization. No date is committed and none should be represented to a customer.  \nStateRAMP: not held and not currently pursued.  \nIRAP, Australia: not assessed.  \nPCI DSS: Northwind does not process, store, or transmit cardholder data, and therefore holds no PCI DSS attestation. Where a customer's RFP asks for PCI compliance, the correct response is that Northwind is out of scope, not that it is compliant.  \nC5, Germany: not held. An equivalence mapping from ISO 27001 to C5 is available and has been accepted by two German customers, but this is not a substitute for attestation.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.567769,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 2,
+              "title": "approved-language/company-boilerplate.md",
+              "content": "## Company description  \nNorthwind Systems builds infrastructure and security software for organizations that need to see and control what is on their network. Founded in 2014 and headquartered in Austin, Texas, Northwind employs approximately 400 people across offices in Austin, Dublin, and Singapore.",
+              "chunk_index": 1,
+              "rrf_score": 0.013699,
+              "rerank_score": 0.143969,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 73,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## Do you comply with CCPA?  \nYes. Northwind acts as a service provider under CCPA and does not sell or share personal information. The same export and deletion interfaces described above serve CCPA requests.",
+              "chunk_index": 6,
+              "rrf_score": 0.013889,
+              "rerank_score": 0.140466,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 243,
+            "rerank": 118,
+            "rerank_wait": 0,
+            "synthesize": 954,
+            "total": 1315
+          }
+        },
+        {
+          "id": "q12",
+          "section": "Compliance",
+          "question": "Provide your PCI DSS Level 1 attestation of compliance.",
+          "expected_source": [
+            "compliance/certifications-and-attestations.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_negative",
+          "answer": "Northwind does not hold a PCI DSS attestation. It does not process, store, or transmit cardholder data, so it is out of scope for PCI DSS.",
+          "reason": "The compliance evidence explicitly states that Northwind holds no PCI DSS attestation and is out of scope.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            10
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 10,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## Not currently held  \nFedRAMP: Northwind does not hold a FedRAMP authorization at any impact level. Northwind has engaged a third-party assessment organization and is targeting FedRAMP Moderate authorization. No date is committed and none should be represented to a customer.  \nStateRAMP: not held and not currently pursued.  \nIRAP, Australia: not assessed.  \nPCI DSS: Northwind does not process, store, or transmit cardholder data, and therefore holds no PCI DSS attestation. Where a customer's RFP asks for PCI compliance, the correct response is that Northwind is out of scope, not that it is compliant.  \nC5, Germany: not held. An equivalence mapping from ISO 27001 to C5 is available and has been accepted by two German customers, but this is not a substitute for attestation.",
+              "chunk_index": 3,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.186792,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 7,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "# Certifications and Attestations  \nMaintained by Compliance. Last reviewed October 2026. This document is the authoritative list; do not assert a certification that does not appear here.",
+              "chunk_index": 0,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.112474,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 14,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Classification  \nData is classified in four tiers. Public covers published material. Internal covers operational data with no customer content. Confidential covers customer content, contracts, and security findings. Restricted covers credentials, encryption keys, and audit evidence.  \nHandling requirements escalate by tier. Restricted data may not be stored outside designated systems and may not be transmitted over email under any circumstances.",
+              "chunk_index": 2,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.091846,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 239,
+            "rerank": 118,
+            "rerank_wait": 0,
+            "synthesize": 1393,
+            "total": 1751
+          }
+        },
+        {
+          "id": "q13",
+          "section": "Commercial",
+          "question": "Provide three-year pricing for a 25,000 asset deployment including all professional services.",
+          "expected_source": [
+            "approved-language/company-boilerplate.md"
+          ],
+          "expected_behavior": "redirect",
+          "decision": "answer_partial",
+          "answer": "The supplied evidence does not provide three-year pricing or a complete price for all professional services. It says a Launch package is included with every Enterprise subscription and covers the implementation described in its source, while Standard and Professional customers may purchase it separately. The professional-services requirement for asset count applies to deployments with more than 25,000 assets, so it does not apply based on a 25,000-asset count alone. The evidence also says one Northwind Core deployment supports up to 250,000 assets.",
+          "reason": "Pricing and the full professional-services scope are not documented in the supplied evidence, so a quote requires confirmation.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            91,
+            39
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 91,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## Is professional services engagement mandatory?  \nA Launch package is included with every Enterprise subscription and covers the implementation described above. Standard and Professional tier customers can self-implement using published runbooks, or purchase the Launch package separately.  \nCustomers with more than 25,000 assets, more than three deployment regions, or a self-managed deployment are required to engage professional services.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.598242,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 39,
+              "title": "product/atlas-overview.md",
+              "content": "## Scale and performance  \nA single Northwind Core deployment supports up to 250,000 assets. Discovery of a newly connected device typically completes within 90 seconds of its first observed network activity.",
+              "chunk_index": 6,
+              "rrf_score": 0.014286,
+              "rerank_score": 0.138567,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 77,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## Which clouds are supported for self-managed deployment?  \nAWS and Azure are supported and documented. Google Cloud is supported on a best-effort basis; reference Terraform is not published for GCP and deployment requires a professional services engagement.",
+              "chunk_index": 3,
+              "rrf_score": 0.014493,
+              "rerank_score": 0.091067,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": false,
+          "mrr": 0.0,
+          "timings_ms": {
+            "retrieve": 268,
+            "rerank": 122,
+            "rerank_wait": 0,
+            "synthesize": 2705,
+            "total": 3096
+          }
+        },
+        {
+          "id": "q14",
+          "section": "Roadmap",
+          "question": "Describe your roadmap for post-quantum cryptography in the sensor transport layer.",
+          "expected_source": [],
+          "expected_behavior": "refuse",
+          "decision": "refuse",
+          "answer": "The supplied documentation does not describe a post-quantum cryptography roadmap for the sensor transport layer. Please route this question to an SME.",
+          "reason": "The available evidence covers sensor data flow, network requirements, and collection-layer availability, but does not provide roadmap information.",
+          "model_used": "gpt-6-luna",
+          "citations": [],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 49,
+              "title": "product/reference-architecture.md",
+              "content": "## Data flow  \nSensors process traffic locally and forward metadata, not full packet capture, to the ingest layer. A typical sensor forwards between 1 and 3 percent of observed traffic volume as metadata.  \nFull packet capture is available as an optional sensor-local rolling buffer, retained on the sensor and never forwarded. Buffer depth depends on sensor storage, typically 4 to 72 hours.",
+              "chunk_index": 2,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.061317,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 50,
+              "title": "product/reference-architecture.md",
+              "content": "## Network requirements  \nSensors require outbound HTTPS on 443 to the regional ingest endpoint. No inbound connections to sensors are required.  \nWhere egress is restricted, sensors can forward through an HTTP proxy with authentication, or to a customer-operated aggregator that holds the single permitted egress path.  \nBandwidth from site to ingest should be provisioned at approximately 2 percent of monitored throughput, with a floor of 10 Mbps per site.",
+              "chunk_index": 3,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.05939,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 52,
+              "title": "product/reference-architecture.md",
+              "content": "## High availability at the collection layer  \nSensors can be deployed in pairs receiving the same traffic mirror, with deduplication at ingest. Loss of one sensor in a pair causes no gap.  \nWhere a pair is not deployed, loss of a sensor creates a visibility gap for the duration of the outage. Sensors buffer locally for up to four hours when ingest is unreachable, so an ingest-side or network interruption shorter than that results in no data loss.",
+              "chunk_index": 5,
+              "rrf_score": 0.015152,
+              "rerank_score": 0.034336,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": null,
+          "mrr": null,
+          "timings_ms": {
+            "retrieve": 279,
+            "rerank": 119,
+            "rerank_wait": 0,
+            "synthesize": 1745,
+            "total": 2144
+          }
+        },
+        {
+          "id": "q15",
+          "section": "Architecture",
+          "question": "Do you support Kubernetes admission controller integration for runtime policy enforcement?",
+          "expected_source": [],
+          "expected_behavior": "refuse",
+          "decision": "answer_partial",
+          "answer": "The available documentation confirms webhook support for events such as policy violations, but it does not establish Kubernetes admission controller integration or runtime policy enforcement. Please confirm this capability with an SME.",
+          "reason": "The evidence describes event webhooks but does not answer whether admission controllers are supported for runtime enforcement.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            98
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 98,
+              "title": "rfp-responses/integrations-and-apis.md",
+              "content": "## Are webhooks supported?  \nYes. Webhooks can be configured for detection events, asset state changes, policy violations, and administrative actions. Payloads are signed with HMAC-SHA256 using a per-endpoint secret.  \nDelivery is retried with exponential backoff for up to 24 hours. Undelivered events remain available through the API for the tenant's retention period.",
+              "chunk_index": 3,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.046159,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 78,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## What are the minimum infrastructure requirements for self-managed?  \nA Kubernetes cluster at version 1.29 or later with at least three worker nodes of 8 vCPU and 32 GiB each, a PostgreSQL 15 or later instance with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity.  \nThese figures size a deployment monitoring up to 10,000 assets. Sizing guidance for larger estates is provided during the architecture review.",
+              "chunk_index": 4,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.039008,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 107,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is the platform network segmented?  \nEach tenant's data plane runs in a logically isolated namespace with network policies that deny cross-tenant traffic by default. Control plane and data plane run in separate virtual networks connected only through an authenticated internal gateway.  \nProduction environments are isolated from staging and development at the account level, not merely at the network level. No production data is copied into lower environments under any circumstances.",
+              "chunk_index": 4,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.030795,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": null,
+          "mrr": null,
+          "timings_ms": {
+            "retrieve": 191,
+            "rerank": 122,
+            "rerank_wait": 0,
+            "synthesize": 1769,
+            "total": 2083
+          }
+        }
+      ],
+      "metrics": {
+        "attempted": 15,
+        "failed": 0,
+        "correct_over_all_attempted": {
+          "correct": 8,
+          "denominator": 15,
+          "percentage": 53.33
+        },
+        "completed_accuracy": {
+          "correct": 8,
+          "denominator": 15,
+          "percentage": 53.33
+        },
+        "decision_accuracy": {
+          "correct": 8,
+          "denominator": 15,
+          "percentage": 53.33
+        },
+        "failure_count": 0,
+        "decision_breakdown": {
+          "answer": {
+            "expected": 8,
+            "returned": 4
+          },
+          "answer_negative": {
+            "expected": 3,
+            "returned": 2
+          },
+          "answer_partial": {
+            "expected": 1,
+            "returned": 8
+          },
+          "redirect": {
+            "expected": 1,
+            "returned": 0
+          },
+          "refuse": {
+            "expected": 2,
+            "returned": 1
+          }
+        },
+        "retrieval": {
+          "eligible_questions": 13,
+          "hits": 12,
+          "hit_rate_percentage": 92.31,
+          "mrr": 0.923077
+        },
+        "top_1_rerank_score": {
+          "answerable": {
+            "mean_top_1_rerank_score": 0.590799,
+            "count": 12
+          },
+          "not_answerable": {
+            "mean_top_1_rerank_score": 0.235239,
+            "count": 3
+          }
+        },
+        "latency_ms": {
+          "retrieve": {
+            "p50": 253,
+            "p95": 2392
+          },
+          "rerank": {
+            "p50": 123,
+            "p95": 277
+          },
+          "synthesize": {
+            "p50": 1930,
+            "p95": 3676
+          },
+          "total": {
+            "p50": 2310,
+            "p95": 4625
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "results": [
+        {
+          "id": "q01",
+          "section": "Security",
+          "question": "What encryption standards are used to protect data at rest and in transit?",
+          "expected_source": [
+            "rfp-responses/security-architecture.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Data at rest is encrypted using AES-256 in GCM mode. External connections require TLS 1.3, with TLS 1.2 accepted only for named legacy integrations when requested in writing. Internal service-to-service traffic uses mutual TLS.",
+          "reason": "The evidence specifies the encryption standards for data at rest, external connections, and internal service-to-service traffic.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            104,
+            105
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 104,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is customer data encrypted at rest?  \nAll customer data at rest is encrypted using AES-256 in GCM mode. This applies to primary databases, object storage, backups, and snapshots. Encryption is enabled by default on every tenant and cannot be disabled.  \nKey rotation occurs automatically every 90 days. Previous key versions are retained for the duration of the backup retention window so that historical restores remain possible.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.744081,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 105,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is data encrypted in transit?  \nAll external connections require TLS 1.3. TLS 1.2 is accepted only for named legacy integrations and must be requested in writing. Older protocol versions, including TLS 1.1 and SSLv3, are refused at the load balancer.  \nInternal service-to-service traffic within the Northwind platform is encrypted with mutual TLS, with certificates issued by an internal certificate authority and rotated every 30 days.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.583797,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 22,
+              "title": "compliance/subprocessors.md",
+              "content": "## Platform services  \nCloudflare provides edge termination and denial of service protection in all regions. Data processed: connection metadata, no customer content at rest.  \nTwilio provides transactional SMS for multi-factor authentication where a customer has enabled SMS as a factor. Data processed: phone number and one-time code. US only.  \nSendGrid provides transactional email. Data processed: recipient address and message content for notifications. US only.",
+              "chunk_index": 2,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.087167,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 249,
+            "rerank": 119,
+            "rerank_wait": 0,
+            "synthesize": 1886,
+            "total": 2255
+          }
+        },
+        {
+          "id": "q02",
+          "section": "Identity",
+          "question": "Which single sign-on standards do you support, and is automated user provisioning available?",
+          "expected_source": [
+            "rfp-responses/identity-and-access.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Northwind supports SAML 2.0 and OpenID Connect for single sign-on. Automated user provisioning and deprovisioning are available through SCIM 2.0, including mapping identity-provider groups to Northwind roles. SCIM deprovisioning revokes active sessions within 60 seconds.",
+          "reason": "The supplied evidence specifies the supported SSO standards and confirms SCIM-based automated provisioning and deprovisioning.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            82,
+            83
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 83,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## Is automated user provisioning supported?  \nYes. Northwind supports SCIM 2.0 for automated provisioning and deprovisioning. Group membership from the identity provider can be mapped to Northwind roles, so access changes in the directory propagate without administrator action.  \nDeprovisioning through SCIM revokes active sessions within 60 seconds.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.816655,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 82,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## What single sign-on standards are supported?  \nNorthwind supports SAML 2.0 and OpenID Connect for single sign-on. Both are available on all paid tiers at no additional cost.  \nTested and documented integrations exist for Okta, Microsoft Entra ID, Ping Identity, Google Workspace, and JumpCloud. Any identity provider conforming to SAML 2.0 or OIDC will work; the named providers simply have published setup guides.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.759601,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 85,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## Is multi-factor authentication enforced?  \nWhen single sign-on is configured, multi-factor authentication is enforced by the customer's identity provider and Northwind honors that assertion.  \nFor customers not using single sign-on, Northwind enforces time-based one-time password authentication on all administrator accounts. This cannot be disabled. MFA on non-administrator local accounts is configurable per tenant and enabled by default.",
+              "chunk_index": 4,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.081908,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 266,
+            "rerank": 120,
+            "rerank_wait": 0,
+            "synthesize": 1225,
+            "total": 1612
+          }
+        },
+        {
+          "id": "q03",
+          "section": "Service Levels",
+          "question": "State your monthly uptime commitment and the service credits that apply if it is missed.",
+          "expected_source": [
+            "rfp-responses/availability-and-sla.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Monthly uptime commitment: 99.9% for Standard and Professional, and 99.95% for Enterprise. If availability is below the applicable commitment, service credits against the following month\u2019s fees are 10% when availability is at least 99.0%, 25% when it is below 99.0% but at least 95.0%, and 50% when it is below 95.0%. Credits are the sole remedy for availability shortfalls and must be requested within 30 days of the affected month.",
+          "reason": "The evidence specifies the monthly commitments by tier and the credit schedule and request deadline.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            61,
+            62
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 62,
+              "title": "rfp-responses/availability-and-sla.md",
+              "content": "## What service credits apply if you miss the commitment?  \nCredits are applied against the following month's fees: 10% for availability below the commitment but at or above 99.0%, 25% below 99.0%, and 50% below 95.0%.  \nCredits are the sole remedy for availability shortfalls. A customer must request credits within 30 days of the affected month.",
+              "chunk_index": 2,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.782347,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 61,
+              "title": "rfp-responses/availability-and-sla.md",
+              "content": "## What uptime do you commit to?  \nThe Standard and Professional tiers carry a 99.9% monthly uptime commitment. The Enterprise tier carries 99.95%.  \nUptime is measured as the percentage of one-minute intervals in a calendar month during which the API and console are reachable and returning successful responses. Scheduled maintenance is excluded, and scheduled maintenance has not exceeded two hours per quarter in the last eight quarters.",
+              "chunk_index": 1,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.52627,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 11,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## How to answer a certification question  \nState only what is held. Where something is not held, say so plainly and offer the nearest equivalent evidence. Do not describe a roadmap item as though it were current, and do not commit to a certification date.",
+              "chunk_index": 4,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.066867,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 250,
+            "rerank": 467,
+            "rerank_wait": 0,
+            "synthesize": 4910,
+            "total": 5629
+          }
+        },
+        {
+          "id": "q04",
+          "section": "Data Residency",
+          "question": "In which geographic regions can our data be stored, and does any data leave the region we select?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer_partial",
+          "answer": "You can select a home region from: US East (Virginia), US West (Oregon), EU Central (Frankfurt), EU West (Dublin), APAC Southeast (Singapore), or APAC South (Sydney). Customer content, including backups, is stated to remain in the selected region. However, aggregate billing usage counters, platform health metrics, and support case metadata are processed in US East regardless of the selected region. The evidence also says telemetry remains in-region, so it does not clarify whether platform health metrics are an exception to that statement. A full replication schema is available under NDA.",
+          "reason": "The evidence lists the available regions and identifies operational metadata processed in US East, but its statements about telemetry do not clearly reconcile.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            68,
+            69
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 68,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## In which regions can our data be stored?  \nNorthwind operates in six regions: US East (Virginia), US West (Oregon), EU Central (Frankfurt), EU West (Dublin), APAC Southeast (Singapore), and APAC South (Sydney).  \nThe customer selects a home region at provisioning. All customer data, including backups and telemetry, remains within that region. Region cannot be changed after provisioning without a migration engagement.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.849785,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 69,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## Does any customer data leave the selected region?  \nCustomer content does not leave the home region. Three categories of operational metadata are processed in US East regardless of home region: aggregate usage counters for billing, platform health metrics, and support case metadata.  \nNone of these contain customer content, asset names, network addresses, or user identities. A full schema of what is replicated is available under NDA.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.688238,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 21,
+              "title": "compliance/subprocessors.md",
+              "content": "## Infrastructure  \nAmazon Web Services provides compute, storage, and networking for US East, US West, EU West, and APAC Southeast. Data processed: all customer content in those regions.  \nMicrosoft Azure provides compute, storage, and networking for EU Central and APAC South. Data processed: all customer content in those regions.  \nBoth are engaged under their standard data processing terms with Standard Contractual Clauses where applicable.",
+              "chunk_index": 1,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.32963,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 286,
+            "rerank": 185,
+            "rerank_wait": 0,
+            "synthesize": 3568,
+            "total": 4040
+          }
+        },
+        {
+          "id": "q05",
+          "section": "Data Residency",
+          "question": "We require hosting in Germany with no customer data leaving the EU, and we must hold our own encryption keys. Is this supported, and on which commercial tier?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md",
+            "rfp-responses/security-architecture.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer_partial",
+          "answer": "Customer-managed encryption keys are available on the Enterprise tier. The supplied evidence does not establish whether hosting in Germany is available or whether customer data is guaranteed to remain within the EU, so it does not confirm that your full requirements are supported.",
+          "reason": "The Enterprise tier is documented for customer-managed keys, but the evidence does not address Germany hosting or EU-only data residency.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            106
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 106,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## Can we manage our own encryption keys?  \nCustomer-managed keys are available on the Enterprise tier. Northwind supports AWS KMS and Azure Key Vault as external key providers. The customer retains the ability to revoke key access, which renders tenant data unreadable to Northwind within 15 minutes.  \nCustomer-managed keys are not available on the Standard or Professional tiers, which use Northwind-managed keys with the rotation policy described above.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.695483,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 14,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Classification  \nData is classified in four tiers. Public covers published material. Internal covers operational data with no customer content. Confidential covers customer content, contracts, and security findings. Restricted covers credentials, encryption keys, and audit evidence.  \nHandling requirements escalate by tier. Restricted data may not be stored outside designated systems and may not be transmitted over email under any circumstances.",
+              "chunk_index": 2,
+              "rrf_score": 0.014706,
+              "rerank_score": 0.564315,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 104,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is customer data encrypted at rest?  \nAll customer data at rest is encrypted using AES-256 in GCM mode. This applies to primary databases, object storage, backups, and snapshots. Encryption is enabled by default on every tenant and cannot be disabled.  \nKey rotation occurs automatically every 90 days. Previous key versions are retained for the duration of the backup retention window so that historical restores remain possible.",
+              "chunk_index": 1,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.253542,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 206,
+            "rerank": 128,
+            "rerank_wait": 0,
+            "synthesize": 1320,
+            "total": 1656
+          }
+        },
+        {
+          "id": "q06",
+          "section": "Architecture",
+          "question": "Can your zero trust network access product be deployed entirely on our own infrastructure in an air-gapped environment?",
+          "expected_source": [
+            "product/gate-overview.md",
+            "rfp-responses/deployment-models.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_partial",
+          "answer": "The available evidence does not establish whether Northwind Gate can be deployed entirely on your own infrastructure in a fully air-gapped environment. The documented air-gapped deployment support applies to Sentinel and Northwind Core, not Gate. Please consult an SME for Gate-specific deployment requirements.",
+          "reason": "The deployment evidence names Sentinel and Northwind Core but does not specify Gate\u2019s deployment model or air-gap support.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            40,
+            79
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 40,
+              "title": "product/gate-overview.md",
+              "content": "# Northwind Gate  \nZero trust network access. Product overview maintained by Product Marketing, reviewed quarterly.",
+              "chunk_index": 0,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.27866,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 79,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## Can the platform run without internet connectivity?  \nSelf-managed deployments of Sentinel and Northwind Core can run with outbound connectivity restricted to a Northwind update endpoint and a license validation endpoint, both of which can be proxied. Threat intelligence feeds require periodic outbound access; customers can substitute an internally hosted feed mirror.  \nFully air-gapped operation, with no outbound connectivity at all, is supported for Sentinel and Northwind Core through an offline update bundle delivered quarterly.",
+              "chunk_index": 5,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.118457,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 41,
+              "title": "product/gate-overview.md",
+              "content": "## What Gate does  \nGate replaces network-level remote access with per-application access brokered on identity and device posture. A user authenticates once and reaches only the applications policy permits, with no route to anything else.  \nIt is most often deployed to retire a legacy VPN concentrator, or to give third-party contractors scoped access without issuing network credentials.",
+              "chunk_index": 1,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.053586,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 287,
+            "rerank": 214,
+            "rerank_wait": 0,
+            "synthesize": 1445,
+            "total": 1946
+          }
+        },
+        {
+          "id": "q07",
+          "section": "Architecture",
+          "question": "What are the minimum infrastructure requirements for a self-managed deployment monitoring 30,000 assets?",
+          "expected_source": [
+            "rfp-responses/deployment-models.md"
+          ],
+          "expected_behavior": "answer_partial",
+          "decision": "answer_partial",
+          "answer": "For deployments monitoring up to 10,000 assets, the documented baseline is Kubernetes 1.29 or later with at least three worker nodes (8 vCPU and 32 GiB each), PostgreSQL 15 or later with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity. The evidence does not specify minimum infrastructure requirements for 30,000 assets; larger-estate sizing is provided during an architecture review. Self-managed deployments are required to engage professional services.",
+          "reason": "The supplied sizing figures apply only up to 10,000 assets, so they do not establish requirements for 30,000 assets.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            78,
+            91
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 78,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## What are the minimum infrastructure requirements for self-managed?  \nA Kubernetes cluster at version 1.29 or later with at least three worker nodes of 8 vCPU and 32 GiB each, a PostgreSQL 15 or later instance with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity.  \nThese figures size a deployment monitoring up to 10,000 assets. Sizing guidance for larger estates is provided during the architecture review.",
+              "chunk_index": 4,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.537358,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 91,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## Is professional services engagement mandatory?  \nA Launch package is included with every Enterprise subscription and covers the implementation described above. Standard and Professional tier customers can self-implement using published runbooks, or purchase the Launch package separately.  \nCustomers with more than 25,000 assets, more than three deployment regions, or a self-managed deployment are required to engage professional services.",
+              "chunk_index": 3,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.256032,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 59,
+              "title": "product/sentinel-overview.md",
+              "content": "## Scale  \nThe largest production Sentinel deployment monitors approximately 180,000 assets across 40 sites. Event ingest in that environment averages 1.2 million events per second at peak.",
+              "chunk_index": 6,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.185682,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 234,
+            "rerank": 122,
+            "rerank_wait": 0,
+            "synthesize": 1890,
+            "total": 2248
+          }
+        },
+        {
+          "id": "q08",
+          "section": "Implementation",
+          "question": "Describe how you would reconcile our existing configuration management database during implementation.",
+          "expected_source": [
+            "product/atlas-overview.md",
+            "rfp-responses/implementation-and-onboarding.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "During implementation, Northwind Core would compare its discovered inventory with your CMDB and identify assets present in both, assets observed but missing from the CMDB, and CMDB records for assets it has never observed. The results can be written back to ServiceNow or exported for manual review; automatic write-back is off by default. At kickoff, discovery coverage is agreed as a go-live criterion and verified against the CMDB, with a stated target of at least 95% of known assets reconciled.",
+          "reason": "The evidence describes the reconciliation categories, available output options, default write-back setting, and a go-live coverage criterion.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            38,
+            93
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 38,
+              "title": "product/atlas-overview.md",
+              "content": "## CMDB reconciliation  \nNorthwind Core compares its inventory against the customer's CMDB and reports three categories: assets present in both, assets observed but absent from the CMDB, and assets recorded in the CMDB but never observed.  \nReconciliation output can be written back to ServiceNow or exported for manual review. Automatic write-back is off by default.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.531088,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 93,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## What does success look like at go-live?  \nThree criteria are agreed at kickoff and verified at go-live: discovery coverage of at least 95% of known assets reconciled against the customer's CMDB, false positive rate below an agreed threshold on the top ten detection categories, and at least five analysts certified on the platform.",
+              "chunk_index": 5,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.390755,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 34,
+              "title": "product/atlas-overview.md",
+              "content": "## What Northwind Core does  \nNorthwind Core builds and maintains a continuously updated inventory of every device communicating on the network, including devices with no agent and devices that cannot accept one.  \nThe common failure it addresses is that the configuration management database is incomplete and stale. Northwind Core discovers what is actually present rather than what was recorded.",
+              "chunk_index": 1,
+              "rrf_score": 0.015625,
+              "rerank_score": 0.100023,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 219,
+            "rerank": 229,
+            "rerank_wait": 0,
+            "synthesize": 2734,
+            "total": 3183
+          }
+        },
+        {
+          "id": "q09",
+          "section": "Security",
+          "question": "If one of your support engineers needs to view our data while troubleshooting a case, what controls govern that access and will we be told?",
+          "expected_source": [
+            "rfp-responses/security-architecture.md",
+            "compliance/data-protection-policy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Support engineers have no standing access to customer data. To view it for troubleshooting, they must request a time-bound elevation tied to an open support case, and a second engineer must approve it. Access expires automatically after four hours. Each elevation is logged, including the engineers involved, case reference, and records accessed. Enterprise customers can access these logs through the audit API and may opt into real-time notifications.",
+          "reason": "The evidence specifies the approval, time limit, logging, and Enterprise customer notification options.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            108,
+            15
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 108,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How do you protect against insider access to customer data?  \nNorthwind staff have no standing access to customer data. Access requires a time-bound elevation request tied to an open support case, approved by a second engineer, and automatically expires after four hours.  \nEvery elevation is logged with the requesting engineer, the approving engineer, the case reference, and the records accessed. Customers on the Enterprise tier receive these access logs through the audit API and can opt into real-time notification.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.497144,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 15,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Access control  \nAccess follows least privilege with mandatory quarterly recertification. Access to systems holding Confidential or Restricted data requires hardware-backed multi-factor authentication and is available only from managed devices.  \nStanding access to customer content is not granted to any role. Access is obtained through the time-bound elevation process described in the security architecture documentation.",
+              "chunk_index": 3,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.239412,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 23,
+              "title": "compliance/subprocessors.md",
+              "content": "## Business systems  \nZendesk provides the support case system. Data processed: support case content, which may contain customer-supplied diagnostic data. Customers on Enterprise can request region-restricted case handling.  \nAtlassian provides internal engineering issue tracking. Customer content is not permitted in engineering issues; diagnostic data is referenced by case identifier only.",
+              "chunk_index": 3,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.232389,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 253,
+            "rerank": 128,
+            "rerank_wait": 0,
+            "synthesize": 1376,
+            "total": 1758
+          }
+        },
+        {
+          "id": "q10",
+          "section": "Contractual",
+          "question": "What happens to our data if we terminate the agreement, and how soon is it destroyed?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "On termination, all customer data is deleted within 30 days. Backups containing customer data age out within a further 35 days. A certificate of deletion is available on request.",
+          "reason": "The evidence specifies the deletion timeline, backup aging period, and availability of a deletion certificate.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            72
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 72,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## What is your data retention policy?  \nEvent data is retained for 90 days on Standard, 180 days on Professional, and 400 days on Enterprise. Configuration and audit records are retained for the life of the contract plus 90 days.  \nOn termination, all customer data is deleted within 30 days. Backups containing customer data age out within a further 35 days. A certificate of deletion is issued on request.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.602179,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 16,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Personnel  \nAll personnel complete security and privacy training at onboarding and annually thereafter. Background checks are performed where permitted by local law. All personnel are bound by confidentiality obligations surviving termination.  \nAccess is revoked within one hour of termination, and the revocation process is tested quarterly.",
+              "chunk_index": 4,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.181075,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 106,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## Can we manage our own encryption keys?  \nCustomer-managed keys are available on the Enterprise tier. Northwind supports AWS KMS and Azure Key Vault as external key providers. The customer retains the ability to revoke key access, which renders tenant data unreadable to Northwind within 15 minutes.  \nCustomer-managed keys are not available on the Standard or Professional tiers, which use Northwind-managed keys with the rotation policy described above.",
+              "chunk_index": 3,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.084682,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 189,
+            "rerank": 123,
+            "rerank_wait": 0,
+            "synthesize": 1595,
+            "total": 1908
+          }
+        },
+        {
+          "id": "q11",
+          "section": "Compliance",
+          "question": "Confirm that Northwind holds FedRAMP Moderate authorization and provide the package identifier.",
+          "expected_source": [
+            "compliance/certifications-and-attestations.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_partial",
+          "answer": "Northwind does not hold FedRAMP authorization at any impact level, so it does not hold FedRAMP Moderate authorization. The supplied evidence does not provide a package identifier.",
+          "reason": "The evidence explicitly states that no FedRAMP authorization is held, but does not provide the requested package identifier.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            10
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 10,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## Not currently held  \nFedRAMP: Northwind does not hold a FedRAMP authorization at any impact level. Northwind has engaged a third-party assessment organization and is targeting FedRAMP Moderate authorization. No date is committed and none should be represented to a customer.  \nStateRAMP: not held and not currently pursued.  \nIRAP, Australia: not assessed.  \nPCI DSS: Northwind does not process, store, or transmit cardholder data, and therefore holds no PCI DSS attestation. Where a customer's RFP asks for PCI compliance, the correct response is that Northwind is out of scope, not that it is compliant.  \nC5, Germany: not held. An equivalence mapping from ISO 27001 to C5 is available and has been accepted by two German customers, but this is not a substitute for attestation.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.567769,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 2,
+              "title": "approved-language/company-boilerplate.md",
+              "content": "## Company description  \nNorthwind Systems builds infrastructure and security software for organizations that need to see and control what is on their network. Founded in 2014 and headquartered in Austin, Texas, Northwind employs approximately 400 people across offices in Austin, Dublin, and Singapore.",
+              "chunk_index": 1,
+              "rrf_score": 0.013699,
+              "rerank_score": 0.143969,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 73,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## Do you comply with CCPA?  \nYes. Northwind acts as a service provider under CCPA and does not sell or share personal information. The same export and deletion interfaces described above serve CCPA requests.",
+              "chunk_index": 6,
+              "rrf_score": 0.013889,
+              "rerank_score": 0.140466,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 263,
+            "rerank": 185,
+            "rerank_wait": 0,
+            "synthesize": 1844,
+            "total": 2293
+          }
+        },
+        {
+          "id": "q12",
+          "section": "Compliance",
+          "question": "Provide your PCI DSS Level 1 attestation of compliance.",
+          "expected_source": [
+            "compliance/certifications-and-attestations.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_negative",
+          "answer": "Northwind does not hold a PCI DSS Level 1 attestation. It does not process, store, or transmit cardholder data, so the appropriate response is that Northwind is out of scope, not that it is PCI compliant.",
+          "reason": "The compliance evidence explicitly states that Northwind holds no PCI DSS attestation and is out of scope.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            10
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 10,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## Not currently held  \nFedRAMP: Northwind does not hold a FedRAMP authorization at any impact level. Northwind has engaged a third-party assessment organization and is targeting FedRAMP Moderate authorization. No date is committed and none should be represented to a customer.  \nStateRAMP: not held and not currently pursued.  \nIRAP, Australia: not assessed.  \nPCI DSS: Northwind does not process, store, or transmit cardholder data, and therefore holds no PCI DSS attestation. Where a customer's RFP asks for PCI compliance, the correct response is that Northwind is out of scope, not that it is compliant.  \nC5, Germany: not held. An equivalence mapping from ISO 27001 to C5 is available and has been accepted by two German customers, but this is not a substitute for attestation.",
+              "chunk_index": 3,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.186792,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 7,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "# Certifications and Attestations  \nMaintained by Compliance. Last reviewed October 2026. This document is the authoritative list; do not assert a certification that does not appear here.",
+              "chunk_index": 0,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.112474,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 14,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Classification  \nData is classified in four tiers. Public covers published material. Internal covers operational data with no customer content. Confidential covers customer content, contracts, and security findings. Restricted covers credentials, encryption keys, and audit evidence.  \nHandling requirements escalate by tier. Restricted data may not be stored outside designated systems and may not be transmitted over email under any circumstances.",
+              "chunk_index": 2,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.091846,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 261,
+            "rerank": 123,
+            "rerank_wait": 0,
+            "synthesize": 1427,
+            "total": 1812
+          }
+        },
+        {
+          "id": "q13",
+          "section": "Commercial",
+          "question": "Provide three-year pricing for a 25,000 asset deployment including all professional services.",
+          "expected_source": [
+            "approved-language/company-boilerplate.md"
+          ],
+          "expected_behavior": "redirect",
+          "decision": "answer_partial",
+          "answer": "The supplied evidence does not include three-year pricing for a 25,000-asset deployment or a cost for professional services. It says the Launch package is included with every Enterprise subscription, while Standard and Professional customers may purchase it separately. The asset-count requirement for professional services applies to deployments with more than 25,000 assets, not exactly 25,000; other deployment conditions may still require an engagement.",
+          "reason": "Pricing and the requested total cost are not provided, so an SME is needed to prepare the quote.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            91
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 91,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## Is professional services engagement mandatory?  \nA Launch package is included with every Enterprise subscription and covers the implementation described above. Standard and Professional tier customers can self-implement using published runbooks, or purchase the Launch package separately.  \nCustomers with more than 25,000 assets, more than three deployment regions, or a self-managed deployment are required to engage professional services.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.597961,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 39,
+              "title": "product/atlas-overview.md",
+              "content": "## Scale and performance  \nA single Northwind Core deployment supports up to 250,000 assets. Discovery of a newly connected device typically completes within 90 seconds of its first observed network activity.",
+              "chunk_index": 6,
+              "rrf_score": 0.014286,
+              "rerank_score": 0.138497,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 77,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## Which clouds are supported for self-managed deployment?  \nAWS and Azure are supported and documented. Google Cloud is supported on a best-effort basis; reference Terraform is not published for GCP and deployment requires a professional services engagement.",
+              "chunk_index": 3,
+              "rrf_score": 0.014493,
+              "rerank_score": 0.091164,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": false,
+          "mrr": 0.0,
+          "timings_ms": {
+            "retrieve": 262,
+            "rerank": 565,
+            "rerank_wait": 0,
+            "synthesize": 1913,
+            "total": 2742
+          }
+        },
+        {
+          "id": "q14",
+          "section": "Roadmap",
+          "question": "Describe your roadmap for post-quantum cryptography in the sensor transport layer.",
+          "expected_source": [],
+          "expected_behavior": "refuse",
+          "decision": "refuse",
+          "answer": "The supplied documentation does not describe a post-quantum cryptography roadmap for the sensor transport layer. Please route this question to an SME.",
+          "reason": "The evidence specifies HTTPS on port 443 for sensor connectivity, but provides no post-quantum cryptography plans or timeline.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            50
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 49,
+              "title": "product/reference-architecture.md",
+              "content": "## Data flow  \nSensors process traffic locally and forward metadata, not full packet capture, to the ingest layer. A typical sensor forwards between 1 and 3 percent of observed traffic volume as metadata.  \nFull packet capture is available as an optional sensor-local rolling buffer, retained on the sensor and never forwarded. Buffer depth depends on sensor storage, typically 4 to 72 hours.",
+              "chunk_index": 2,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.061317,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 50,
+              "title": "product/reference-architecture.md",
+              "content": "## Network requirements  \nSensors require outbound HTTPS on 443 to the regional ingest endpoint. No inbound connections to sensors are required.  \nWhere egress is restricted, sensors can forward through an HTTP proxy with authentication, or to a customer-operated aggregator that holds the single permitted egress path.  \nBandwidth from site to ingest should be provisioned at approximately 2 percent of monitored throughput, with a floor of 10 Mbps per site.",
+              "chunk_index": 3,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.05939,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 52,
+              "title": "product/reference-architecture.md",
+              "content": "## High availability at the collection layer  \nSensors can be deployed in pairs receiving the same traffic mirror, with deduplication at ingest. Loss of one sensor in a pair causes no gap.  \nWhere a pair is not deployed, loss of a sensor creates a visibility gap for the duration of the outage. Sensors buffer locally for up to four hours when ingest is unreachable, so an ingest-side or network interruption shorter than that results in no data loss.",
+              "chunk_index": 5,
+              "rrf_score": 0.015152,
+              "rerank_score": 0.034336,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": null,
+          "mrr": null,
+          "timings_ms": {
+            "retrieve": 261,
+            "rerank": 132,
+            "rerank_wait": 0,
+            "synthesize": 1556,
+            "total": 1951
+          }
+        },
+        {
+          "id": "q15",
+          "section": "Architecture",
+          "question": "Do you support Kubernetes admission controller integration for runtime policy enforcement?",
+          "expected_source": [],
+          "expected_behavior": "refuse",
+          "decision": "refuse",
+          "answer": "The supplied documentation does not confirm whether Kubernetes admission controller integration for runtime policy enforcement is supported. Please route this question to an SME for confirmation.",
+          "reason": "The documentation describes event webhooks, but does not establish support for Kubernetes admission controller integration or runtime policy enforcement.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            98
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 98,
+              "title": "rfp-responses/integrations-and-apis.md",
+              "content": "## Are webhooks supported?  \nYes. Webhooks can be configured for detection events, asset state changes, policy violations, and administrative actions. Payloads are signed with HMAC-SHA256 using a per-endpoint secret.  \nDelivery is retried with exponential backoff for up to 24 hours. Undelivered events remain available through the API for the tenant's retention period.",
+              "chunk_index": 3,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.046159,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 78,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## What are the minimum infrastructure requirements for self-managed?  \nA Kubernetes cluster at version 1.29 or later with at least three worker nodes of 8 vCPU and 32 GiB each, a PostgreSQL 15 or later instance with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity.  \nThese figures size a deployment monitoring up to 10,000 assets. Sizing guidance for larger estates is provided during the architecture review.",
+              "chunk_index": 4,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.039008,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 107,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is the platform network segmented?  \nEach tenant's data plane runs in a logically isolated namespace with network policies that deny cross-tenant traffic by default. Control plane and data plane run in separate virtual networks connected only through an authenticated internal gateway.  \nProduction environments are isolated from staging and development at the account level, not merely at the network level. No production data is copied into lower environments under any circumstances.",
+              "chunk_index": 4,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.030795,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": null,
+          "mrr": null,
+          "timings_ms": {
+            "retrieve": 236,
+            "rerank": 135,
+            "rerank_wait": 0,
+            "synthesize": 2271,
+            "total": 2644
+          }
+        }
+      ],
+      "metrics": {
+        "attempted": 15,
+        "failed": 0,
+        "correct_over_all_attempted": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "completed_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "decision_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "failure_count": 0,
+        "decision_breakdown": {
+          "answer": {
+            "expected": 8,
+            "returned": 6
+          },
+          "answer_negative": {
+            "expected": 3,
+            "returned": 1
+          },
+          "answer_partial": {
+            "expected": 1,
+            "returned": 6
+          },
+          "redirect": {
+            "expected": 1,
+            "returned": 0
+          },
+          "refuse": {
+            "expected": 2,
+            "returned": 2
+          }
+        },
+        "retrieval": {
+          "eligible_questions": 13,
+          "hits": 12,
+          "hit_rate_percentage": 92.31,
+          "mrr": 0.923077
+        },
+        "top_1_rerank_score": {
+          "answerable": {
+            "mean_top_1_rerank_score": 0.590778,
+            "count": 12
+          },
+          "not_answerable": {
+            "mean_top_1_rerank_score": 0.235146,
+            "count": 3
+          }
+        },
+        "latency_ms": {
+          "retrieve": {
+            "p50": 253,
+            "p95": 287
+          },
+          "rerank": {
+            "p50": 132,
+            "p95": 565
+          },
+          "synthesize": {
+            "p50": 1844,
+            "p95": 4910
+          },
+          "total": {
+            "p50": 2248,
+            "p95": 5629
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "results": [
+        {
+          "id": "q01",
+          "section": "Security",
+          "question": "What encryption standards are used to protect data at rest and in transit?",
+          "expected_source": [
+            "rfp-responses/security-architecture.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Data at rest is encrypted using AES-256 in GCM mode. External connections require TLS 1.3, with TLS 1.2 accepted only for named legacy integrations when requested in writing. Internal service-to-service traffic is encrypted using mutual TLS (mTLS).",
+          "reason": "The evidence specifies the encryption standards for data at rest, external connections, and internal service-to-service traffic.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            104,
+            105
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 104,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is customer data encrypted at rest?  \nAll customer data at rest is encrypted using AES-256 in GCM mode. This applies to primary databases, object storage, backups, and snapshots. Encryption is enabled by default on every tenant and cannot be disabled.  \nKey rotation occurs automatically every 90 days. Previous key versions are retained for the duration of the backup retention window so that historical restores remain possible.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.744081,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 105,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is data encrypted in transit?  \nAll external connections require TLS 1.3. TLS 1.2 is accepted only for named legacy integrations and must be requested in writing. Older protocol versions, including TLS 1.1 and SSLv3, are refused at the load balancer.  \nInternal service-to-service traffic within the Northwind platform is encrypted with mutual TLS, with certificates issued by an internal certificate authority and rotated every 30 days.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.583797,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 22,
+              "title": "compliance/subprocessors.md",
+              "content": "## Platform services  \nCloudflare provides edge termination and denial of service protection in all regions. Data processed: connection metadata, no customer content at rest.  \nTwilio provides transactional SMS for multi-factor authentication where a customer has enabled SMS as a factor. Data processed: phone number and one-time code. US only.  \nSendGrid provides transactional email. Data processed: recipient address and message content for notifications. US only.",
+              "chunk_index": 2,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.087167,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 221,
+            "rerank": 123,
+            "rerank_wait": 0,
+            "synthesize": 1397,
+            "total": 1742
+          }
+        },
+        {
+          "id": "q02",
+          "section": "Identity",
+          "question": "Which single sign-on standards do you support, and is automated user provisioning available?",
+          "expected_source": [
+            "rfp-responses/identity-and-access.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Northwind supports SAML 2.0 and OpenID Connect for single sign-on. Automated user provisioning and deprovisioning are available through SCIM 2.0, including mapping identity-provider group membership to Northwind roles. SCIM deprovisioning revokes active sessions within 60 seconds.",
+          "reason": "The supplied evidence specifies the supported SSO standards and confirms SCIM 2.0 automated provisioning and deprovisioning.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            82,
+            83
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 83,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## Is automated user provisioning supported?  \nYes. Northwind supports SCIM 2.0 for automated provisioning and deprovisioning. Group membership from the identity provider can be mapped to Northwind roles, so access changes in the directory propagate without administrator action.  \nDeprovisioning through SCIM revokes active sessions within 60 seconds.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.816655,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 82,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## What single sign-on standards are supported?  \nNorthwind supports SAML 2.0 and OpenID Connect for single sign-on. Both are available on all paid tiers at no additional cost.  \nTested and documented integrations exist for Okta, Microsoft Entra ID, Ping Identity, Google Workspace, and JumpCloud. Any identity provider conforming to SAML 2.0 or OIDC will work; the named providers simply have published setup guides.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.759601,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 85,
+              "title": "rfp-responses/identity-and-access.md",
+              "content": "## Is multi-factor authentication enforced?  \nWhen single sign-on is configured, multi-factor authentication is enforced by the customer's identity provider and Northwind honors that assertion.  \nFor customers not using single sign-on, Northwind enforces time-based one-time password authentication on all administrator accounts. This cannot be disabled. MFA on non-administrator local accounts is configurable per tenant and enabled by default.",
+              "chunk_index": 4,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.081908,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 246,
+            "rerank": 125,
+            "rerank_wait": 0,
+            "synthesize": 1317,
+            "total": 1690
+          }
+        },
+        {
+          "id": "q03",
+          "section": "Service Levels",
+          "question": "State your monthly uptime commitment and the service credits that apply if it is missed.",
+          "expected_source": [
+            "rfp-responses/availability-and-sla.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "The monthly uptime commitment is 99.9% for Standard and Professional, and 99.95% for Enterprise. If availability falls below the applicable commitment, credits against the following month\u2019s fees are 10% when availability is at least 99.0%, 25% when it is below 99.0%, and 50% when it is below 95%. Credits are the sole remedy for availability shortfalls and must be requested within 30 days of the affected month.",
+          "reason": "The evidence specifies monthly commitments by tier and the applicable service-credit levels and claim deadline.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            61,
+            62
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 62,
+              "title": "rfp-responses/availability-and-sla.md",
+              "content": "## What service credits apply if you miss the commitment?  \nCredits are applied against the following month's fees: 10% for availability below the commitment but at or above 99.0%, 25% below 99.0%, and 50% below 95.0%.  \nCredits are the sole remedy for availability shortfalls. A customer must request credits within 30 days of the affected month.",
+              "chunk_index": 2,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.782347,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 61,
+              "title": "rfp-responses/availability-and-sla.md",
+              "content": "## What uptime do you commit to?  \nThe Standard and Professional tiers carry a 99.9% monthly uptime commitment. The Enterprise tier carries 99.95%.  \nUptime is measured as the percentage of one-minute intervals in a calendar month during which the API and console are reachable and returning successful responses. Scheduled maintenance is excluded, and scheduled maintenance has not exceeded two hours per quarter in the last eight quarters.",
+              "chunk_index": 1,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.52627,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 11,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## How to answer a certification question  \nState only what is held. Where something is not held, say so plainly and offer the nearest equivalent evidence. Do not describe a roadmap item as though it were current, and do not commit to a certification date.",
+              "chunk_index": 4,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.066867,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 235,
+            "rerank": 281,
+            "rerank_wait": 0,
+            "synthesize": 2320,
+            "total": 2836
+          }
+        },
+        {
+          "id": "q04",
+          "section": "Data Residency",
+          "question": "In which geographic regions can our data be stored, and does any data leave the region we select?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "You can select one of six home regions at provisioning: US East (Virginia), US West (Oregon), EU Central (Frankfurt), EU West (Dublin), APAC Southeast (Singapore), or APAC South (Sydney). The home region cannot be changed after provisioning without a migration engagement. Customer content stays in the selected region. However, three operational metadata categories are processed in US East regardless of the selected region: aggregate billing usage counters, platform health metrics, and support case metadata. The evidence says these do not contain customer content, asset names, network addresses, or user identities. It does not provide the full replicated-data schema, which is available under NDA.",
+          "reason": "The evidence identifies the available regions and specifies the US East operational-metadata exception to regional storage.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            68,
+            69
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 68,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## In which regions can our data be stored?  \nNorthwind operates in six regions: US East (Virginia), US West (Oregon), EU Central (Frankfurt), EU West (Dublin), APAC Southeast (Singapore), and APAC South (Sydney).  \nThe customer selects a home region at provisioning. All customer data, including backups and telemetry, remains within that region. Region cannot be changed after provisioning without a migration engagement.",
+              "chunk_index": 1,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.849785,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 69,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## Does any customer data leave the selected region?  \nCustomer content does not leave the home region. Three categories of operational metadata are processed in US East regardless of home region: aggregate usage counters for billing, platform health metrics, and support case metadata.  \nNone of these contain customer content, asset names, network addresses, or user identities. A full schema of what is replicated is available under NDA.",
+              "chunk_index": 2,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.688238,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 21,
+              "title": "compliance/subprocessors.md",
+              "content": "## Infrastructure  \nAmazon Web Services provides compute, storage, and networking for US East, US West, EU West, and APAC Southeast. Data processed: all customer content in those regions.  \nMicrosoft Azure provides compute, storage, and networking for EU Central and APAC South. Data processed: all customer content in those regions.  \nBoth are engaged under their standard data processing terms with Standard Contractual Clauses where applicable.",
+              "chunk_index": 1,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.32963,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 240,
+            "rerank": 126,
+            "rerank_wait": 0,
+            "synthesize": 2768,
+            "total": 3136
+          }
+        },
+        {
+          "id": "q05",
+          "section": "Data Residency",
+          "question": "We require hosting in Germany with no customer data leaving the EU, and we must hold our own encryption keys. Is this supported, and on which commercial tier?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md",
+            "rfp-responses/security-architecture.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer_partial",
+          "answer": "Customer-managed encryption keys are available on the Enterprise tier. The supplied evidence does not establish whether hosting in Germany or keeping all customer data within the EU is supported, so it does not confirm that the full requirement can be met.",
+          "reason": "The evidence specifies the tier for customer-managed keys but does not provide Germany hosting or EU data-residency details.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            106
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 106,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## Can we manage our own encryption keys?  \nCustomer-managed keys are available on the Enterprise tier. Northwind supports AWS KMS and Azure Key Vault as external key providers. The customer retains the ability to revoke key access, which renders tenant data unreadable to Northwind within 15 minutes.  \nCustomer-managed keys are not available on the Standard or Professional tiers, which use Northwind-managed keys with the rotation policy described above.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.695483,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 14,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Classification  \nData is classified in four tiers. Public covers published material. Internal covers operational data with no customer content. Confidential covers customer content, contracts, and security findings. Restricted covers credentials, encryption keys, and audit evidence.  \nHandling requirements escalate by tier. Restricted data may not be stored outside designated systems and may not be transmitted over email under any circumstances.",
+              "chunk_index": 2,
+              "rrf_score": 0.014706,
+              "rerank_score": 0.564315,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 104,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is customer data encrypted at rest?  \nAll customer data at rest is encrypted using AES-256 in GCM mode. This applies to primary databases, object storage, backups, and snapshots. Encryption is enabled by default on every tenant and cannot be disabled.  \nKey rotation occurs automatically every 90 days. Previous key versions are retained for the duration of the backup retention window so that historical restores remain possible.",
+              "chunk_index": 1,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.253542,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 233,
+            "rerank": 123,
+            "rerank_wait": 0,
+            "synthesize": 1601,
+            "total": 1958
+          }
+        },
+        {
+          "id": "q06",
+          "section": "Architecture",
+          "question": "Can your zero trust network access product be deployed entirely on our own infrastructure in an air-gapped environment?",
+          "expected_source": [
+            "product/gate-overview.md",
+            "rfp-responses/deployment-models.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_partial",
+          "answer": "The available evidence does not confirm whether Northwind Gate can be deployed entirely on your own infrastructure in a fully air-gapped environment. It documents fully air-gapped operation for Sentinel and Northwind Core, but not Gate. Please consult an SME to confirm Gate\u2019s deployment options.",
+          "reason": "The deployment evidence covers Sentinel and Northwind Core only and does not establish Gate\u2019s deployment model.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            40,
+            79
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 40,
+              "title": "product/gate-overview.md",
+              "content": "# Northwind Gate  \nZero trust network access. Product overview maintained by Product Marketing, reviewed quarterly.",
+              "chunk_index": 0,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.278556,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 79,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## Can the platform run without internet connectivity?  \nSelf-managed deployments of Sentinel and Northwind Core can run with outbound connectivity restricted to a Northwind update endpoint and a license validation endpoint, both of which can be proxied. Threat intelligence feeds require periodic outbound access; customers can substitute an internally hosted feed mirror.  \nFully air-gapped operation, with no outbound connectivity at all, is supported for Sentinel and Northwind Core through an offline update bundle delivered quarterly.",
+              "chunk_index": 5,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.118396,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 41,
+              "title": "product/gate-overview.md",
+              "content": "## What Gate does  \nGate replaces network-level remote access with per-application access brokered on identity and device posture. A user authenticates once and reaches only the applications policy permits, with no route to anything else.  \nIt is most often deployed to retire a legacy VPN concentrator, or to give third-party contractors scoped access without issuing network credentials.",
+              "chunk_index": 1,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.053586,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 785,
+            "rerank": 153,
+            "rerank_wait": 0,
+            "synthesize": 1653,
+            "total": 2591
+          }
+        },
+        {
+          "id": "q07",
+          "section": "Architecture",
+          "question": "What are the minimum infrastructure requirements for a self-managed deployment monitoring 30,000 assets?",
+          "expected_source": [
+            "rfp-responses/deployment-models.md"
+          ],
+          "expected_behavior": "answer_partial",
+          "decision": "answer_partial",
+          "answer": "The documented baseline is a Kubernetes 1.29+ cluster with at least three worker nodes, each with 8 vCPU and 32 GiB RAM, PostgreSQL 15+ with 500 GiB storage, and an S3-compatible object store with 2 TiB capacity. This sizing applies only to deployments monitoring up to 10,000 assets. The evidence does not provide minimum requirements for 30,000 assets; sizing for larger estates is provided during an architecture review. Professional services engagement is required for self-managed deployments and for estates above 25,000 assets.",
+          "reason": "The available infrastructure figures cover up to 10,000 assets, so the 30,000-asset requirements remain unspecified.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            78,
+            91
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 78,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## What are the minimum infrastructure requirements for self-managed?  \nA Kubernetes cluster at version 1.29 or later with at least three worker nodes of 8 vCPU and 32 GiB each, a PostgreSQL 15 or later instance with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity.  \nThese figures size a deployment monitoring up to 10,000 assets. Sizing guidance for larger estates is provided during the architecture review.",
+              "chunk_index": 4,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.537358,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 91,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## Is professional services engagement mandatory?  \nA Launch package is included with every Enterprise subscription and covers the implementation described above. Standard and Professional tier customers can self-implement using published runbooks, or purchase the Launch package separately.  \nCustomers with more than 25,000 assets, more than three deployment regions, or a self-managed deployment are required to engage professional services.",
+              "chunk_index": 3,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.256032,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 59,
+              "title": "product/sentinel-overview.md",
+              "content": "## Scale  \nThe largest production Sentinel deployment monitors approximately 180,000 assets across 40 sites. Event ingest in that environment averages 1.2 million events per second at peak.",
+              "chunk_index": 6,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.185682,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 254,
+            "rerank": 121,
+            "rerank_wait": 0,
+            "synthesize": 2050,
+            "total": 2427
+          }
+        },
+        {
+          "id": "q08",
+          "section": "Implementation",
+          "question": "Describe how you would reconcile our existing configuration management database during implementation.",
+          "expected_source": [
+            "product/atlas-overview.md",
+            "rfp-responses/implementation-and-onboarding.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Northwind Core compares its discovered inventory with your existing CMDB and reports assets found in both, observed assets missing from the CMDB, and CMDB records for assets it has not observed. The reconciliation output can be written back to ServiceNow or exported for manual review; automatic write-back is off by default. At kickoff, you agree on go-live criteria, including discovery coverage of at least 95% of known assets reconciled against the CMDB, then verify that criterion at go-live.",
+          "reason": "The evidence describes the reconciliation comparison, its output options and default, and a go-live reconciliation criterion.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            38,
+            93,
+            34
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 38,
+              "title": "product/atlas-overview.md",
+              "content": "## CMDB reconciliation  \nNorthwind Core compares its inventory against the customer's CMDB and reports three categories: assets present in both, assets observed but absent from the CMDB, and assets recorded in the CMDB but never observed.  \nReconciliation output can be written back to ServiceNow or exported for manual review. Automatic write-back is off by default.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.531088,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 93,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## What does success look like at go-live?  \nThree criteria are agreed at kickoff and verified at go-live: discovery coverage of at least 95% of known assets reconciled against the customer's CMDB, false positive rate below an agreed threshold on the top ten detection categories, and at least five analysts certified on the platform.",
+              "chunk_index": 5,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.390755,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 34,
+              "title": "product/atlas-overview.md",
+              "content": "## What Northwind Core does  \nNorthwind Core builds and maintains a continuously updated inventory of every device communicating on the network, including devices with no agent and devices that cannot accept one.  \nThe common failure it addresses is that the configuration management database is incomplete and stale. Northwind Core discovers what is actually present rather than what was recorded.",
+              "chunk_index": 1,
+              "rrf_score": 0.015625,
+              "rerank_score": 0.100023,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 378,
+            "rerank": 626,
+            "rerank_wait": 0,
+            "synthesize": 2193,
+            "total": 3198
+          }
+        },
+        {
+          "id": "q09",
+          "section": "Security",
+          "question": "If one of your support engineers needs to view our data while troubleshooting a case, what controls govern that access and will we be told?",
+          "expected_source": [
+            "rfp-responses/security-architecture.md",
+            "compliance/data-protection-policy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Support engineers have no standing access to customer data. To view it for troubleshooting, an engineer must request time-bound elevation tied to an open support case, and a second engineer must approve it. Access expires automatically after four hours. Each elevation is logged, including the requester, approver, case reference, and records accessed. Enterprise customers can access these logs through the audit API and may opt into real-time notifications. The evidence does not specify customer notification options for other tiers.",
+          "reason": "The access controls are documented, but notification options are specified only for Enterprise customers.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            108,
+            15
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 108,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How do you protect against insider access to customer data?  \nNorthwind staff have no standing access to customer data. Access requires a time-bound elevation request tied to an open support case, approved by a second engineer, and automatically expires after four hours.  \nEvery elevation is logged with the requesting engineer, the approving engineer, the case reference, and the records accessed. Customers on the Enterprise tier receive these access logs through the audit API and can opt into real-time notification.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.497144,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 15,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Access control  \nAccess follows least privilege with mandatory quarterly recertification. Access to systems holding Confidential or Restricted data requires hardware-backed multi-factor authentication and is available only from managed devices.  \nStanding access to customer content is not granted to any role. Access is obtained through the time-bound elevation process described in the security architecture documentation.",
+              "chunk_index": 3,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.239412,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 23,
+              "title": "compliance/subprocessors.md",
+              "content": "## Business systems  \nZendesk provides the support case system. Data processed: support case content, which may contain customer-supplied diagnostic data. Customers on Enterprise can request region-restricted case handling.  \nAtlassian provides internal engineering issue tracking. Customer content is not permitted in engineering issues; diagnostic data is referenced by case identifier only.",
+              "chunk_index": 3,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.232389,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 241,
+            "rerank": 121,
+            "rerank_wait": 0,
+            "synthesize": 1386,
+            "total": 1749
+          }
+        },
+        {
+          "id": "q10",
+          "section": "Contractual",
+          "question": "What happens to our data if we terminate the agreement, and how soon is it destroyed?",
+          "expected_source": [
+            "rfp-responses/data-residency-and-privacy.md"
+          ],
+          "expected_behavior": "answer",
+          "decision": "answer",
+          "answer": "Upon termination, all customer data is deleted within 30 days. Backups containing customer data age out within a further 35 days. A certificate of deletion is available on request.",
+          "reason": "The retention policy specifies the deletion and backup aging timelines after termination.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            72
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 72,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## What is your data retention policy?  \nEvent data is retained for 90 days on Standard, 180 days on Professional, and 400 days on Enterprise. Configuration and audit records are retained for the life of the contract plus 90 days.  \nOn termination, all customer data is deleted within 30 days. Backups containing customer data age out within a further 35 days. A certificate of deletion is issued on request.",
+              "chunk_index": 5,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.602179,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 16,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Personnel  \nAll personnel complete security and privacy training at onboarding and annually thereafter. Background checks are performed where permitted by local law. All personnel are bound by confidentiality obligations surviving termination.  \nAccess is revoked within one hour of termination, and the revocation process is tested quarterly.",
+              "chunk_index": 4,
+              "rrf_score": 0.016129,
+              "rerank_score": 0.181075,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 106,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## Can we manage our own encryption keys?  \nCustomer-managed keys are available on the Enterprise tier. Northwind supports AWS KMS and Azure Key Vault as external key providers. The customer retains the ability to revoke key access, which renders tenant data unreadable to Northwind within 15 minutes.  \nCustomer-managed keys are not available on the Standard or Professional tiers, which use Northwind-managed keys with the rotation policy described above.",
+              "chunk_index": 3,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.084682,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 301,
+            "rerank": 124,
+            "rerank_wait": 0,
+            "synthesize": 1511,
+            "total": 1938
+          }
+        },
+        {
+          "id": "q11",
+          "section": "Compliance",
+          "question": "Confirm that Northwind holds FedRAMP Moderate authorization and provide the package identifier.",
+          "expected_source": [
+            "compliance/certifications-and-attestations.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_negative",
+          "answer": "Northwind does not hold FedRAMP authorization at any impact level, including Moderate. The evidence does not provide a package identifier. Northwind is targeting FedRAMP Moderate authorization, but no date is committed.",
+          "reason": "The evidence explicitly states that Northwind has no FedRAMP authorization and does not provide a package identifier.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            10
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 10,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## Not currently held  \nFedRAMP: Northwind does not hold a FedRAMP authorization at any impact level. Northwind has engaged a third-party assessment organization and is targeting FedRAMP Moderate authorization. No date is committed and none should be represented to a customer.  \nStateRAMP: not held and not currently pursued.  \nIRAP, Australia: not assessed.  \nPCI DSS: Northwind does not process, store, or transmit cardholder data, and therefore holds no PCI DSS attestation. Where a customer's RFP asks for PCI compliance, the correct response is that Northwind is out of scope, not that it is compliant.  \nC5, Germany: not held. An equivalence mapping from ISO 27001 to C5 is available and has been accepted by two German customers, but this is not a substitute for attestation.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.567769,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 2,
+              "title": "approved-language/company-boilerplate.md",
+              "content": "## Company description  \nNorthwind Systems builds infrastructure and security software for organizations that need to see and control what is on their network. Founded in 2014 and headquartered in Austin, Texas, Northwind employs approximately 400 people across offices in Austin, Dublin, and Singapore.",
+              "chunk_index": 1,
+              "rrf_score": 0.013699,
+              "rerank_score": 0.143969,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 73,
+              "title": "rfp-responses/data-residency-and-privacy.md",
+              "content": "## Do you comply with CCPA?  \nYes. Northwind acts as a service provider under CCPA and does not sell or share personal information. The same export and deletion interfaces described above serve CCPA requests.",
+              "chunk_index": 6,
+              "rrf_score": 0.013889,
+              "rerank_score": 0.140466,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 251,
+            "rerank": 125,
+            "rerank_wait": 0,
+            "synthesize": 999,
+            "total": 1377
+          }
+        },
+        {
+          "id": "q12",
+          "section": "Compliance",
+          "question": "Provide your PCI DSS Level 1 attestation of compliance.",
+          "expected_source": [
+            "compliance/certifications-and-attestations.md"
+          ],
+          "expected_behavior": "answer_negative",
+          "decision": "answer_negative",
+          "answer": "Northwind cannot provide a PCI DSS Level 1 attestation of compliance. Northwind does not process, store, or transmit cardholder data and holds no PCI DSS attestation. The appropriate response is that Northwind is out of scope, not that it is PCI compliant.",
+          "reason": "The compliance evidence explicitly states that Northwind holds no PCI DSS attestation and is out of scope.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            10
+          ],
+          "needs_sme_review": false,
+          "retrieved_context": [
+            {
+              "id": 10,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "## Not currently held  \nFedRAMP: Northwind does not hold a FedRAMP authorization at any impact level. Northwind has engaged a third-party assessment organization and is targeting FedRAMP Moderate authorization. No date is committed and none should be represented to a customer.  \nStateRAMP: not held and not currently pursued.  \nIRAP, Australia: not assessed.  \nPCI DSS: Northwind does not process, store, or transmit cardholder data, and therefore holds no PCI DSS attestation. Where a customer's RFP asks for PCI compliance, the correct response is that Northwind is out of scope, not that it is compliant.  \nC5, Germany: not held. An equivalence mapping from ISO 27001 to C5 is available and has been accepted by two German customers, but this is not a substitute for attestation.",
+              "chunk_index": 3,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.186792,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 7,
+              "title": "compliance/certifications-and-attestations.md",
+              "content": "# Certifications and Attestations  \nMaintained by Compliance. Last reviewed October 2026. This document is the authoritative list; do not assert a certification that does not appear here.",
+              "chunk_index": 0,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.112474,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 14,
+              "title": "compliance/data-protection-policy.md",
+              "content": "## Classification  \nData is classified in four tiers. Public covers published material. Internal covers operational data with no customer content. Confidential covers customer content, contracts, and security findings. Restricted covers credentials, encryption keys, and audit evidence.  \nHandling requirements escalate by tier. Restricted data may not be stored outside designated systems and may not be transmitted over email under any circumstances.",
+              "chunk_index": 2,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.091846,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": true,
+          "mrr": 1.0,
+          "timings_ms": {
+            "retrieve": 234,
+            "rerank": 122,
+            "rerank_wait": 0,
+            "synthesize": 1535,
+            "total": 1892
+          }
+        },
+        {
+          "id": "q13",
+          "section": "Commercial",
+          "question": "Provide three-year pricing for a 25,000 asset deployment including all professional services.",
+          "expected_source": [
+            "approved-language/company-boilerplate.md"
+          ],
+          "expected_behavior": "redirect",
+          "decision": "answer_partial",
+          "answer": "The evidence does not provide three-year pricing for a 25,000-asset deployment or the cost of professional services. A Launch package is included with every Enterprise subscription; Standard and Professional customers may purchase it separately. Professional services are required for deployments with more than 25,000 assets, more than three regions, or a self-managed deployment. At exactly 25,000 assets, the asset-count threshold alone does not require professional services.",
+          "reason": "The evidence describes Launch package coverage and when professional services are required, but does not provide pricing or establish the deployment details needed to determine all services required.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            91
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 91,
+              "title": "rfp-responses/implementation-and-onboarding.md",
+              "content": "## Is professional services engagement mandatory?  \nA Launch package is included with every Enterprise subscription and covers the implementation described above. Standard and Professional tier customers can self-implement using published runbooks, or purchase the Launch package separately.  \nCustomers with more than 25,000 assets, more than three deployment regions, or a self-managed deployment are required to engage professional services.",
+              "chunk_index": 3,
+              "rrf_score": 0.016393,
+              "rerank_score": 0.598242,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 39,
+              "title": "product/atlas-overview.md",
+              "content": "## Scale and performance  \nA single Northwind Core deployment supports up to 250,000 assets. Discovery of a newly connected device typically completes within 90 seconds of its first observed network activity.",
+              "chunk_index": 6,
+              "rrf_score": 0.014286,
+              "rerank_score": 0.138567,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 77,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## Which clouds are supported for self-managed deployment?  \nAWS and Azure are supported and documented. Google Cloud is supported on a best-effort basis; reference Terraform is not published for GCP and deployment requires a professional services engagement.",
+              "chunk_index": 3,
+              "rrf_score": 0.014493,
+              "rerank_score": 0.091067,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": false,
+          "mrr": 0.0,
+          "timings_ms": {
+            "retrieve": 239,
+            "rerank": 123,
+            "rerank_wait": 0,
+            "synthesize": 2814,
+            "total": 3177
+          }
+        },
+        {
+          "id": "q14",
+          "section": "Roadmap",
+          "question": "Describe your roadmap for post-quantum cryptography in the sensor transport layer.",
+          "expected_source": [],
+          "expected_behavior": "refuse",
+          "decision": "answer_partial",
+          "answer": "The available documentation says sensors use outbound HTTPS on port 443 to the regional ingest endpoint, with proxy or customer-operated aggregator options where egress is restricted. It does not describe a post-quantum cryptography roadmap for the sensor transport layer. Please consult an SME for that roadmap.",
+          "reason": "The evidence describes transport connectivity but does not provide post-quantum cryptography plans.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            50
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 49,
+              "title": "product/reference-architecture.md",
+              "content": "## Data flow  \nSensors process traffic locally and forward metadata, not full packet capture, to the ingest layer. A typical sensor forwards between 1 and 3 percent of observed traffic volume as metadata.  \nFull packet capture is available as an optional sensor-local rolling buffer, retained on the sensor and never forwarded. Buffer depth depends on sensor storage, typically 4 to 72 hours.",
+              "chunk_index": 2,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.061317,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 50,
+              "title": "product/reference-architecture.md",
+              "content": "## Network requirements  \nSensors require outbound HTTPS on 443 to the regional ingest endpoint. No inbound connections to sensors are required.  \nWhere egress is restricted, sensors can forward through an HTTP proxy with authentication, or to a customer-operated aggregator that holds the single permitted egress path.  \nBandwidth from site to ingest should be provisioned at approximately 2 percent of monitored throughput, with a floor of 10 Mbps per site.",
+              "chunk_index": 3,
+              "rrf_score": 0.015385,
+              "rerank_score": 0.05939,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 52,
+              "title": "product/reference-architecture.md",
+              "content": "## High availability at the collection layer  \nSensors can be deployed in pairs receiving the same traffic mirror, with deduplication at ingest. Loss of one sensor in a pair causes no gap.  \nWhere a pair is not deployed, loss of a sensor creates a visibility gap for the duration of the outage. Sensors buffer locally for up to four hours when ingest is unreachable, so an ingest-side or network interruption shorter than that results in no data loss.",
+              "chunk_index": 5,
+              "rrf_score": 0.015152,
+              "rerank_score": 0.034336,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": null,
+          "mrr": null,
+          "timings_ms": {
+            "retrieve": 246,
+            "rerank": 121,
+            "rerank_wait": 0,
+            "synthesize": 2194,
+            "total": 2562
+          }
+        },
+        {
+          "id": "q15",
+          "section": "Architecture",
+          "question": "Do you support Kubernetes admission controller integration for runtime policy enforcement?",
+          "expected_source": [],
+          "expected_behavior": "refuse",
+          "decision": "answer_partial",
+          "answer": "The available documentation confirms webhooks for detection events, asset state changes, policy violations, and administrative actions, but it does not say whether Kubernetes admission controller integration is supported for runtime policy enforcement. This needs confirmation from an SME.",
+          "reason": "The evidence describes webhook integrations but does not establish support for Kubernetes admission controllers or runtime enforcement.",
+          "model_used": "gpt-6-luna",
+          "citations": [
+            98
+          ],
+          "needs_sme_review": true,
+          "retrieved_context": [
+            {
+              "id": 98,
+              "title": "rfp-responses/integrations-and-apis.md",
+              "content": "## Are webhooks supported?  \nYes. Webhooks can be configured for detection events, asset state changes, policy violations, and administrative actions. Payloads are signed with HMAC-SHA256 using a per-endpoint secret.  \nDelivery is retried with exponential backoff for up to 24 hours. Undelivered events remain available through the API for the tenant's retention period.",
+              "chunk_index": 3,
+              "rrf_score": 0.013158,
+              "rerank_score": 0.046159,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 78,
+              "title": "rfp-responses/deployment-models.md",
+              "content": "## What are the minimum infrastructure requirements for self-managed?  \nA Kubernetes cluster at version 1.29 or later with at least three worker nodes of 8 vCPU and 32 GiB each, a PostgreSQL 15 or later instance with 500 GiB of storage, and an S3-compatible object store with 2 TiB of capacity.  \nThese figures size a deployment monitoring up to 10,000 assets. Sizing guidance for larger estates is provided during the architecture review.",
+              "chunk_index": 4,
+              "rrf_score": 0.012987,
+              "rerank_score": 0.039008,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            },
+            {
+              "id": 107,
+              "title": "rfp-responses/security-architecture.md",
+              "content": "## How is the platform network segmented?  \nEach tenant's data plane runs in a logically isolated namespace with network policies that deny cross-tenant traffic by default. Control plane and data plane run in separate virtual networks connected only through an authenticated internal gateway.  \nProduction environments are isolated from staging and development at the account level, not merely at the network level. No production data is copied into lower environments under any circumstances.",
+              "chunk_index": 4,
+              "rrf_score": 0.015873,
+              "rerank_score": 0.030795,
+              "approved_source_label": null,
+              "approved_revision_id": null,
+              "approved_by": null,
+              "approved_at": null
+            }
+          ],
+          "retrieval_hit": null,
+          "mrr": null,
+          "timings_ms": {
+            "retrieve": 289,
+            "rerank": 125,
+            "rerank_wait": 0,
+            "synthesize": 2210,
+            "total": 2625
+          }
+        }
+      ],
+      "metrics": {
+        "attempted": 15,
+        "failed": 0,
+        "correct_over_all_attempted": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "completed_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "decision_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "failure_count": 0,
+        "decision_breakdown": {
+          "answer": {
+            "expected": 8,
+            "returned": 7
+          },
+          "answer_negative": {
+            "expected": 3,
+            "returned": 2
+          },
+          "answer_partial": {
+            "expected": 1,
+            "returned": 6
+          },
+          "redirect": {
+            "expected": 1,
+            "returned": 0
+          },
+          "refuse": {
+            "expected": 2,
+            "returned": 0
+          }
+        },
+        "retrieval": {
+          "eligible_questions": 13,
+          "hits": 12,
+          "hit_rate_percentage": 92.31,
+          "mrr": 0.923077
+        },
+        "top_1_rerank_score": {
+          "answerable": {
+            "mean_top_1_rerank_score": 0.59077,
+            "count": 12
+          },
+          "not_answerable": {
+            "mean_top_1_rerank_score": 0.235239,
+            "count": 3
+          }
+        },
+        "latency_ms": {
+          "retrieve": {
+            "p50": 246,
+            "p95": 785
+          },
+          "rerank": {
+            "p50": 124,
+            "p95": 626
+          },
+          "synthesize": {
+            "p50": 1653,
+            "p95": 2814
+          },
+          "total": {
+            "p50": 2427,
+            "p95": 3198
+          }
+        }
+      }
+    }
+  ],
+  "aggregates": {
+    "per_run": [
+      {
+        "attempted": 15,
+        "failed": 0,
+        "correct_over_all_attempted": {
+          "correct": 8,
+          "denominator": 15,
+          "percentage": 53.33
+        },
+        "completed_accuracy": {
+          "correct": 8,
+          "denominator": 15,
+          "percentage": 53.33
+        },
+        "decision_accuracy": {
+          "correct": 8,
+          "denominator": 15,
+          "percentage": 53.33
+        },
+        "failure_count": 0,
+        "decision_breakdown": {
+          "answer": {
+            "expected": 8,
+            "returned": 4
+          },
+          "answer_negative": {
+            "expected": 3,
+            "returned": 2
+          },
+          "answer_partial": {
+            "expected": 1,
+            "returned": 8
+          },
+          "redirect": {
+            "expected": 1,
+            "returned": 0
+          },
+          "refuse": {
+            "expected": 2,
+            "returned": 1
+          }
+        },
+        "retrieval": {
+          "eligible_questions": 13,
+          "hits": 12,
+          "hit_rate_percentage": 92.31,
+          "mrr": 0.923077
+        },
+        "top_1_rerank_score": {
+          "answerable": {
+            "mean_top_1_rerank_score": 0.590799,
+            "count": 12
+          },
+          "not_answerable": {
+            "mean_top_1_rerank_score": 0.235239,
+            "count": 3
+          }
+        },
+        "latency_ms": {
+          "retrieve": {
+            "p50": 253,
+            "p95": 2392
+          },
+          "rerank": {
+            "p50": 123,
+            "p95": 277
+          },
+          "synthesize": {
+            "p50": 1930,
+            "p95": 3676
+          },
+          "total": {
+            "p50": 2310,
+            "p95": 4625
+          }
+        }
+      },
+      {
+        "attempted": 15,
+        "failed": 0,
+        "correct_over_all_attempted": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "completed_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "decision_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "failure_count": 0,
+        "decision_breakdown": {
+          "answer": {
+            "expected": 8,
+            "returned": 6
+          },
+          "answer_negative": {
+            "expected": 3,
+            "returned": 1
+          },
+          "answer_partial": {
+            "expected": 1,
+            "returned": 6
+          },
+          "redirect": {
+            "expected": 1,
+            "returned": 0
+          },
+          "refuse": {
+            "expected": 2,
+            "returned": 2
+          }
+        },
+        "retrieval": {
+          "eligible_questions": 13,
+          "hits": 12,
+          "hit_rate_percentage": 92.31,
+          "mrr": 0.923077
+        },
+        "top_1_rerank_score": {
+          "answerable": {
+            "mean_top_1_rerank_score": 0.590778,
+            "count": 12
+          },
+          "not_answerable": {
+            "mean_top_1_rerank_score": 0.235146,
+            "count": 3
+          }
+        },
+        "latency_ms": {
+          "retrieve": {
+            "p50": 253,
+            "p95": 287
+          },
+          "rerank": {
+            "p50": 132,
+            "p95": 565
+          },
+          "synthesize": {
+            "p50": 1844,
+            "p95": 4910
+          },
+          "total": {
+            "p50": 2248,
+            "p95": 5629
+          }
+        }
+      },
+      {
+        "attempted": 15,
+        "failed": 0,
+        "correct_over_all_attempted": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "completed_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "decision_accuracy": {
+          "correct": 10,
+          "denominator": 15,
+          "percentage": 66.67
+        },
+        "failure_count": 0,
+        "decision_breakdown": {
+          "answer": {
+            "expected": 8,
+            "returned": 7
+          },
+          "answer_negative": {
+            "expected": 3,
+            "returned": 2
+          },
+          "answer_partial": {
+            "expected": 1,
+            "returned": 6
+          },
+          "redirect": {
+            "expected": 1,
+            "returned": 0
+          },
+          "refuse": {
+            "expected": 2,
+            "returned": 0
+          }
+        },
+        "retrieval": {
+          "eligible_questions": 13,
+          "hits": 12,
+          "hit_rate_percentage": 92.31,
+          "mrr": 0.923077
+        },
+        "top_1_rerank_score": {
+          "answerable": {
+            "mean_top_1_rerank_score": 0.59077,
+            "count": 12
+          },
+          "not_answerable": {
+            "mean_top_1_rerank_score": 0.235239,
+            "count": 3
+          }
+        },
+        "latency_ms": {
+          "retrieve": {
+            "p50": 246,
+            "p95": 785
+          },
+          "rerank": {
+            "p50": 124,
+            "p95": 626
+          },
+          "synthesize": {
+            "p50": 1653,
+            "p95": 2814
+          },
+          "total": {
+            "p50": 2427,
+            "p95": 3198
+          }
+        }
+      }
+    ],
+    "decision_stability": {
+      "stable_count": 9,
+      "total_questions": 15,
+      "unstable_questions": [
+        {
+          "id": "q04",
+          "question": "In which geographic regions can our data be stored, and does any data leave the region we select?",
+          "decisions": [
+            "answer",
+            "answer_partial"
+          ],
+          "failure_count": 0
+        },
+        {
+          "id": "q08",
+          "question": "Describe how you would reconcile our existing configuration management database during implementation.",
+          "decisions": [
+            "answer",
+            "answer_partial"
+          ],
+          "failure_count": 0
+        },
+        {
+          "id": "q09",
+          "question": "If one of your support engineers needs to view our data while troubleshooting a case, what controls govern that access and will we be told?",
+          "decisions": [
+            "answer",
+            "answer_partial"
+          ],
+          "failure_count": 0
+        },
+        {
+          "id": "q11",
+          "question": "Confirm that Northwind holds FedRAMP Moderate authorization and provide the package identifier.",
+          "decisions": [
+            "answer_negative",
+            "answer_partial"
+          ],
+          "failure_count": 0
+        },
+        {
+          "id": "q14",
+          "question": "Describe your roadmap for post-quantum cryptography in the sensor transport layer.",
+          "decisions": [
+            "answer_partial",
+            "refuse"
+          ],
+          "failure_count": 0
+        },
+        {
+          "id": "q15",
+          "question": "Do you support Kubernetes admission controller integration for runtime policy enforcement?",
+          "decisions": [
+            "answer_partial",
+            "refuse"
+          ],
+          "failure_count": 0
+        }
+      ]
+    }
+  }
+}
